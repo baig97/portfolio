@@ -1,0 +1,62 @@
+---
+import { Image } from "astro:assets";
+import { ArrowUpRight, Layers3, Search, Workflow } from "lucide-react";
+import Layout from "@/layouts/SiteLayout.astro";
+import { LinkButton } from "@/components/LinkButton";
+import portrait from "@/assets/abdullah-portrait.jpg";
+import Waves from "@/components/react-bits/Waves";
+import ProjectStage from "@/components/ProjectStage.astro";
+import "@/styles/home.css";
+import SpotlightCard from "@/components/react-bits/SpotlightCard";
+import ShoppingDemo from "@/components/ShoppingDemo.astro";
+import { contact } from "@/lib/work";
+
+const areas = [
+  { title: "Search and discovery", description: "Help people find the right item even when they only have a description or a photo.", icon: Search },
+  { title: "Product engineering", description: "Build the interfaces and the systems that let a product serve real customers.", icon: Layers3 },
+  { title: "Applied AI", description: "Test AI on real material and make the result easy for people to inspect.", icon: Workflow },
+];
+---
+<Layout>
+  <section class="opening" aria-labelledby="intro">
+    <div class="opening-art" aria-hidden="true">
+      <Waves client:media="(prefers-reduced-motion: no-preference)" lineColor="#ffffff" rotation={-34} spacing={12} amplitude={54} scale={1.35} speed={.55} twist={.82} opacity={.88} variation={3} dpr={1} intro={false} mouseInteraction={false} clickRipple={false} />
+    </div>
+    <div class="shell opening-grid">
+      <div class="opening-copy">
+        <div class="opening-identity">
+          <Image src={portrait} alt="Abdullah Baig outdoors" widths={[96, 192]} sizes="(min-width: 900px) 84px, 62px" loading="eager" />
+          <p class="opening-name">Hi, I’m Abdullah Baig.</p>
+        </div>
+        <h1 id="intro">I build useful products with search and AI.</h1>
+        <p class="opening-lead">My work spans shopping assistants, visual search, and tools that help teams see what AI can do.</p>
+        <div class="hero-actions">
+          <LinkButton href="#selected-work" label="View work" />
+          <a class="text-link" href={contact.upwork}>Contact on Upwork <ArrowUpRight size={16} aria-hidden="true" /></a>
+        </div>
+      </div>
+      <ShoppingDemo />
+    </div>
+  </section>
+
+  <ProjectStage />
+
+  <section class="approach" aria-labelledby="approach-title">
+    <div class="shell">
+      <h2 id="approach-title">What I can help with</h2>
+      <SpotlightCard client:media="(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)"
+        className="approach-panel" theme="light" spotlightColor="#526ffa" intensity={0.75} spotlightSize={350} proximity={0} flare={false}>
+      <div class="approach-grid">
+        {areas.map(({ title, description, icon: Icon }) => (
+          <div>
+            <Icon size={23} strokeWidth={1.65} aria-hidden="true" />
+            <h3>{title}</h3>
+            <p>{description}</p>
+          </div>
+        ))}
+      </div>
+      </SpotlightCard>
+    </div>
+  </section>
+
+</Layout>

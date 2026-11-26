@@ -1,0 +1,44 @@
+---
+title: Visual Product Search
+slug: visual-product-search
+summary: "You have a photo of a ghee tin. Somewhere in the catalog is the same tin, photographed for a listing. Can the search find it?"
+topic: Visual product search
+tags: ["Visual product search", "Image retrieval", "DINOv3"]
+invitation: "What would your customers photograph?"
+contactSubject: "What our customers search for by photo"
+conversation: "Send me a sample image and tell me what a good match would look like in your catalog."
+role: Computer vision demo
+related:
+  - slug: piko
+    hook: "Find the right product when all you have are words."
+  - slug: ai-video-editing
+    hook: "See what happens when the product in a shot changes."
+order: 3
+cover: ../../assets/work/visual-search.png
+alt: A photo of a ghee container matched to the same item in a product image collection
+---
+
+import Prose from "@/components/case-study/Prose.astro";
+import Figure from "@/components/case-study/Figure.astro";
+import cover from "@/assets/work/visual-search.png";
+import Comparison from "@/components/case-study/Comparison.astro";
+
+<Comparison label="Query and retrieved match">
+
+<Figure image={cover} alt="A photo of a ghee container matched to the same item in a product image collection" caption="The query photo, candidate collection, and retrieved product match." />
+
+</Comparison>
+
+<Prose>
+
+## How do you find a product from a photo?
+
+The query here is a handheld photo. The catalog image has a different background and framing. A shopper can recognize the tin across both pictures without knowing what to type. I built this Streamlit demo to try the same search with images alone.
+
+## Why rank the images twice?
+
+I use DINOv3 to turn each image into a numerical representation. The first pass finds visually similar candidates and narrows the collection to a shortlist. A second pass reconsiders their order against the query. In the example above, the matching catalog tin comes back to the shopper.
+
+[Watch the image search from upload to result](https://youtu.be/mHPFWZFggq4).
+
+</Prose>

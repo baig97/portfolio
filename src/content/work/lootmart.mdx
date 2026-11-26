@@ -1,0 +1,45 @@
+---
+title: LootMart
+slug: lootmart
+summary: "A shopper taps order. A merchant packs the bag. A rider needs the right address. I built LootMart for all three."
+topic: Local marketplace fulfillment
+tags: ["Quick commerce", "Multi-store marketplace", "Order fulfillment"]
+invitation: "Where does an order get stuck?"
+contactSubject: "Where our orders get stuck"
+conversation: "Tell me what happens after someone buys from you. I\u2019d like to hear which part still takes a phone call."
+role: Solo founder and product engineer
+related:
+  - slug: piko
+    hook: "Help shoppers narrow a catalog before checkout."
+  - slug: visual-product-search
+    hook: "Find a grocery item from a photo of its packaging."
+order: 2
+cover: ../../assets/work/lootmart.png
+alt: LootMart quick commerce marketplace logo beside a grocery bag
+---
+
+import Prose from "@/components/case-study/Prose.astro";
+import Figure from "@/components/case-study/Figure.astro";
+import cover from "@/assets/work/lootmart.png";
+
+<Prose>
+
+## The pilot
+
+During a four-month pilot, LootMart served more than 200 customers with deliveries in roughly 20 minutes.
+
+</Prose>
+
+<Figure image={cover} alt="LootMart quick commerce marketplace logo beside a grocery bag" />
+
+<Prose>
+
+## What did merchants need from the catalog?
+
+After interviewing about 20 merchants, I redesigned the catalog around the way availability varied by category. The shopper saw one storefront. Each merchant needed a way to manage what their own store could actually sell.
+
+## What happens if an order gets interrupted?
+
+I built the storefront and merchant portal in Next.js, the rider app in Expo, and the backend on Supabase PostgreSQL. I separated the order from the steps that fulfill it. Retrying a request could then pick up the work without placing a second order. For the shopper, that means one tap can still mean one grocery bag.
+
+</Prose>

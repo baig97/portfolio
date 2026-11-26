@@ -1,0 +1,25 @@
+---
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import { ArrowUpRight } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+
+interface Props {
+  project: CollectionEntry<"work">;
+}
+const { project } = Astro.props;
+const { title, slug, summary, role, cover, alt } = project.data;
+---
+<article class="project-card">
+  <a class="project-link" href={`/work/${slug}/`}>
+    <div class="project-image">
+      <Image src={cover} alt={alt} widths={[480, 800, 1000]} sizes="(min-width: 760px) 48vw, 100vw" />
+    </div>
+    <div class="project-card-copy">
+      <Badge>{project.data.tags[0] ?? role}</Badge>
+      <h3>{title}</h3>
+      <p>{summary}</p>
+      <span class="case-link">Read case study <ArrowUpRight size={15} aria-hidden="true" /></span>
+    </div>
+  </a>
+</article>

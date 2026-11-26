@@ -1,0 +1,19 @@
+---
+import Layout from "@/layouts/SiteLayout.astro";
+import ProjectCard from "@/components/ProjectCard.astro";
+import { getWork } from "@/lib/work";
+
+const projects = await getWork();
+---
+<Layout title="Work" description="Explore case studies in conversational shopping, e-commerce, image retrieval, and AI video editing.">
+  <section class="shell page-heading">
+    <h1>Selected work</h1>
+    <p>Follow a shopping question, a grocery order, a product photo, or a frame of film. Each led me to build something different.</p>
+  </section>
+  <section class="shell work-section" aria-labelledby="projects-heading">
+    <h2 id="projects-heading" class="sr-only">Project case studies</h2>
+    <div class="project-grid work-grid">
+      {projects.map(project => <ProjectCard project={project} />)}
+    </div>
+  </section>
+</Layout>

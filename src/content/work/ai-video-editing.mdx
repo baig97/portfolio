@@ -1,0 +1,40 @@
+---
+title: AI Video Editing
+slug: ai-video-editing
+summary: "Watch the bite. In the original shot it’s a chocolate bar. In the edit it’s a cheeseburger, and the hand still has to meet the mouth at the right moment."
+topic: AI video object replacement
+tags: ["AI video editing", "Video reskinning", "Object replacement"]
+invitation: "Which shot would you change?"
+contactSubject: "A shot I’d like to change"
+conversation: "Tell me what you\u2019d swap in the frame and which detail has to stay believable."
+role: AI video editing demo
+related:
+  - slug: visual-product-search
+    hook: "Can search recognize a product in a different shot?"
+order: 4
+cover: ../../assets/work/ai-video-editing.png
+alt: Side-by-side frames showing a chocolate bar in the original shot and a cheeseburger in the edit.
+---
+
+import Prose from "@/components/case-study/Prose.astro";
+import Video from "@/components/case-study/Video.astro";
+import cover from "@/assets/work/ai-video-editing.png";
+import SplitMedia from "@/components/case-study/SplitMedia.astro";
+
+<SplitMedia>
+
+<Video title="Before and after" description="The reel shows both edits alongside the original footage so you can compare the gestures and timing." src="/media/ai-video-editing.mp4" poster={cover} width={1200} height={900} />
+
+<Prose>
+
+## One bite, two versions
+
+I used Gemini Omni 1.2 Flash to replace the chocolate bar mid-bite. Watch the original and the edit together. The hand, the food, and the mouth give you three points to check at the same instant.
+
+## Why the pour needed another pass
+
+For the second edit, I turned a cereal pour into wine flowing from a bottle into a glass. The replacement also changed what the fingers had to grip and how the liquid had to fall. I refined the prompt for those two details. Follow the fingers first, then the stream.
+
+</Prose>
+
+</SplitMedia>

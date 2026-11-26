@@ -1,0 +1,70 @@
+---
+import "../styles/global.css";
+import Conversation from "@/components/Conversation.astro";
+import type { CollectionEntry } from "astro:content";
+import { getImage } from "astro:assets";
+import portrait from "@/assets/abdullah-portrait.jpg";
+import { contact } from "@/lib/work";
+
+interface Props {
+  project?: CollectionEntry<"work">["data"];
+  title?: string;
+  description?: string;
+}
+const { project, title, description = "Selected work by Muhammad Abdullah Baig in applied AI, search, and full-stack product engineering." } = Astro.props;
+const name = "Muhammad Abdullah Baig";
+const pageTitle = title ? title + " | " + name : name + " | Product Engineer";
+const isHome = Astro.url.pathname === "/";
+const onWork = Astro.url.pathname.startsWith("/work/");
+const origin = Astro.site!;
+const canonical = new URL(Astro.url.pathname, origin).href;
+const missing = title === "Page not found";
+const share = await getImage({src:project?.cover ?? portrait, width: project ? 1000 : 800, format:"jpeg"});
+const image = new URL(share.src,origin).href;
+const person = {"@type":"Person","@id":new URL("/#abdullah",origin).href,name,sameAs:Object.values(contact)};
+const graph = {"@context":"https://schema.org","@graph":[person,{"@type":project ? "CreativeWork" : isHome ? "ProfilePage" : "CollectionPage",url:canonical,name:project?.title ?? pageTitle,description,image,keywords:project?.tags,creator:{"@id":person["@id"]},mainEntity:isHome ? {"@id":person["@id"]} : undefined}]};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={project ? "article" : "website"} />
+    {missing ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:alt" content={project?.alt ?? "Muhammad Abdullah Baig"} />
+    <meta name="twitter:card" content={project ? "summary_large_image" : "summary"} />
+    <meta name="twitter:image" content={image} />
+    {!missing && <script type="application/ld+json" set:html={JSON.stringify(graph).replaceAll("<","\\u003c")} />}
+    <meta name="theme-color" content="#f4f6fa" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="wordmark" href="/" aria-label={name + ", home"}>Abdullah Baig<span>.</span></a>
+        <nav aria-label="Main navigation">
+          <a href="/work/" aria-current={onWork ? (Astro.url.pathname === "/work/" ? "page" : "true") : undefined}>Work</a>
+          <a href="#contact">Contact</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <slot />
+      <Conversation defaultSubject={project?.contactSubject} heading={project?.invitation} note={project?.conversation} />
+      <slot name="after-contact" />
+    </main>
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <a class="footer-name" href="/">{name}</a>
+
+      </div>
+    </footer>
+  </body>
+</html>

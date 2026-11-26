@@ -1,0 +1,41 @@
+---
+title: Piko
+slug: piko
+summary: "Ask for running shoes. Add a budget. Piko remembers which shoes you meant and narrows the shortlist across stores."
+topic: Conversational shopping
+tags: ["Conversational commerce", "Agentic commerce", "Hybrid product search"]
+invitation: "What do your shoppers ask for?"
+contactSubject: "What my shoppers are looking for"
+conversation: "Send me a search that trips up your catalog. That\u2019s a good place for us to start."
+role: Founder and product engineer
+related:
+  - slug: visual-product-search
+    hook: "What if the shopper starts with a photo?"
+  - slug: lootmart
+    hook: "Follow a grocery order from checkout to the customer’s door."
+order: 1
+cover: ../../assets/work/piko.png
+alt: A Piko conversation showing three running shoe recommendations and their prices
+---
+
+import Prose from "@/components/case-study/Prose.astro";
+import Video from "@/components/case-study/Video.astro";
+import cover from "@/assets/work/piko.png";
+
+<Video title="See Piko in action" description="Using a sample catalog, the demo searches for lightweight running shoes, narrows the results by budget, compares two pairs, and adds a selected size to the cart." src="/media/piko-demo.mp4" poster={cover} width={1920} height={1080} />
+
+<Prose>
+
+## What happens when a shopper changes their mind?
+
+“Under $100” makes sense halfway through a conversation. As a search query on its own, it could mean almost anything. In Piko, the shopper can set that budget after asking for running shoes, compare the two remaining pairs, then choose a size.
+
+That last step is where conversational commerce meets agentic commerce in this demo. At the shopper’s direction, the assistant puts the selected item in a sample cart. The walkthrough ends there.
+
+## How does Piko search across stores?
+
+I built crawlers to bring store listings into one catalog. For retrieval, I combined two Elasticsearch rankings. Full-text search picks up exact product names. Vector search helps when a shopper describes an item in their own words. Reciprocal rank fusion combines their positions into one shortlist.
+
+I took Piko from customer discovery to a public beta. More than 150 people used it in its first week.
+
+</Prose>
