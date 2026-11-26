@@ -4,7 +4,6 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { getWork } from "@/lib/work";
 import cove from "@/assets/piko/cove-run.webp";
 import harbor from "@/assets/piko/harbor-knit.webp";
-import bag from "@/assets/selected/grocery-bag.webp";
 import query from "@/assets/selected/query.webp";
 import match from "@/assets/selected/match.webp";
 import before from "@/assets/selected/before.webp";
@@ -45,14 +44,16 @@ const details: Record<string, {type: string; short?: string; metrics?: [string, 
                   <p>Which pair costs less?</p>
                   <div class="scene-pairs">{pairs.map(({photo, name, price}) =>
                     <figure><img src={photo.src} alt="" width="215" height="173"/><figcaption>{name} <b>{price}</b></figcaption></figure>)}</div>
-                </div> : data.slug === "lootmart" ? <div class="market-scene"><img src={bag.src} alt="LootMart grocery bag with fresh produce" width={bag.width} height={bag.height}/></div>
+                </div> : data.slug === "lootmart" ? <div class="market-scene">
+                  <Image src={data.cover} alt={data.alt} widths={[320, 480, 800, 1000]} sizes="(max-width: 789px) 260px, (max-height: 700px) 320px, 480px" loading="eager" />
+                </div>
                 : data.slug === "visual-product-search" ? <div class="match-scene">
-                  <figure><img src={query.src} alt="Handheld photo of a ghee tin"/><figcaption>Query photo</figcaption></figure>
+                  <figure><img src={query.src} width={query.width} height={query.height} alt="Handheld photo of a ghee tin"/><figcaption>Query photo</figcaption></figure>
                   <ArrowRight size={21} aria-hidden="true"/>
-                  <figure><img src={match.src} alt="Catalog photo of the matching tin"/><figcaption>Retrieved match</figcaption></figure>
+                  <figure><img src={match.src} width={match.width} height={match.height} alt="Catalog photo of the matching tin"/><figcaption>Retrieved match</figcaption></figure>
                 </div> : data.slug === "ai-video-editing" ? <div class="edit-scene">
-                  <figure><img src={before.src} alt="Original shot with a chocolate bar"/><figcaption>Original</figcaption></figure>
-                  <figure><img src={after.src} alt="Edited shot with a cheeseburger"/><figcaption>Edited</figcaption></figure>
+                  <figure><img src={before.src} width={before.width} height={before.height} alt="Original shot with a chocolate bar"/><figcaption>Original</figcaption></figure>
+                  <figure><img src={after.src} width={after.width} height={after.height} alt="Edited shot with a cheeseburger"/><figcaption>Edited</figcaption></figure>
                 </div> : <Image src={data.cover} alt={data.alt} width={640}/>}
               </div>
             </article>;
@@ -68,6 +69,7 @@ const details: Record<string, {type: string; short?: string; metrics?: [string, 
   const pin = deck.querySelector<HTMLElement>(".deck-pin")!;
   const cards = [...deck.querySelectorAll<HTMLElement>("[data-study]")];
   const links = [...deck.querySelectorAll<HTMLAnchorElement>(".deck-nav a")];
+  const desktop = matchMedia("(min-width: 790px)");
   const motion = matchMedia("(prefers-reduced-motion: no-preference)");
   const stops = cards.map(() => document.createElement("span"));
   let step = 1;
@@ -108,12 +110,19 @@ const details: Record<string, {type: string; short?: string; metrics?: [string, 
 
   function layout() {
     const wasPinned = deck.hasAttribute("data-pinned");
-    // Measure the complete tallest card at the visitor's actual font and viewport size.
+    // Measure the overlapping cards with the visitor’s actual fonts and viewport.
+    deck.removeAttribute("data-compact");
     deck.setAttribute("data-pinned", "");
     inset = parseFloat(getComputedStyle(pin).top);
+    const availableHeight = document.documentElement.clientHeight - inset - 12;
+    if (motion.matches && desktop.matches && pin.offsetHeight > availableHeight) {
+      deck.setAttribute("data-compact", "");
+      inset = parseFloat(getComputedStyle(pin).top);
+    }
     const fits = pin.offsetHeight + inset + 12 <= document.documentElement.clientHeight;
     if (!motion.matches || !fits || cards.length < 2) {
       deck.removeAttribute("data-pinned");
+      deck.removeAttribute("data-compact");
       cards.forEach((card, i) => {
         stops[i].remove();
         card.id = card.dataset.study!;
@@ -124,7 +133,9 @@ const details: Record<string, {type: string; short?: string; metrics?: [string, 
       current = -1;
       return;
     }
-    step = Math.round(Math.min(720, Math.max(340, innerHeight * .65)));
+    step = desktop.matches
+      ? Math.round(Math.min(520, Math.max(300, innerHeight * .56)))
+      : Math.round(Math.min(720, Math.max(340, innerHeight * .65)));
     deck.style.setProperty("--travel", (cards.length - 1) * step + "px");
     cards.forEach((card, i) => {
       card.removeAttribute("id");
