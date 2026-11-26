@@ -57,11 +57,11 @@ The `blog` collection accepts Markdown in `src/content/blog` with `title`, `desc
 
 ## Deploy to Vercel
 
-Import the repository into your Vercel Pro team. Select the **Astro** framework preset, use `npm run build` as the build command, and publish `dist`. Astro prerenders the pages, case studies, sitemap, and robots file. The output is served as static assets, and the contact form calls EmailJS from the browser.
+Import the repository into your Vercel Pro team. Select the **Astro** framework preset, use `npm run build` as the build command, and publish `dist`. Astro prerenders the pages, case studies, sitemap, and robots file. The output is served as static assets, and the contact form calls Web3Forms from the browser.
 
 Set `SITE_URL` to your preferred public HTTPS origin when you attach a custom domain. It drives canonical links, social previews, structured data, and sitemap URLs. Vercel builds otherwise use `VERCEL_PROJECT_PRODUCTION_URL` when system environment variables are exposed. Local builds default to `http://localhost:4321`.
 
-Add the three [EmailJS settings](#message-delivery) to the Vercel build environment for contact delivery. [Astro’s Vercel deployment guide](https://docs.astro.build/en/guides/deploy/vercel/)
+Add the [Web3Forms access key](#message-delivery) to the Vercel build environment for contact delivery. [Astro’s Vercel deployment guide](https://docs.astro.build/en/guides/deploy/vercel/)
 
 ## Media
 
@@ -71,7 +71,9 @@ under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 
 ## Message delivery
 
-Copy the three public EmailJS settings from `.env.example` into `.env.local` or the hosting build environment. Connect your Gmail service in EmailJS and set the template’s recipient to your inbox. Put `{{message}}` in the body and `{{subject}}` in the subject line. Include `{{page}}` in the body for context. Set the template’s Reply-To field to `{{reply_to}}` to reply to the visitor from Gmail. Restart the dev server or rebuild the static site after changing these settings.
+Copy `PUBLIC_WEB3FORMS_ACCESS_KEY` from `.env.example` into `.env.local` for local development or Vercel’s Production environment for deployment. Use the access key tied to your Gmail inbox in Web3Forms. Restart the dev server or redeploy after changing the value.
+
+Web3Forms uses the visitor’s email as Reply-To and sends the editable subject, message, and originating page path with the notification. [Web3Forms API reference](https://docs.web3forms.com/getting-started/api-reference)
 
 ## Related projects
 
