@@ -111,15 +111,16 @@ const details: Record<string, {summary: string; short?: string; metrics?: [strin
   function layout() {
     const wasPinned = deck.hasAttribute("data-pinned");
     // Measure the overlapping cards with the visitor’s actual fonts and viewport.
-    deck.removeAttribute("data-compact");
+    deck.toggleAttribute("data-compact", !desktop.matches);
     deck.setAttribute("data-pinned", "");
     inset = parseFloat(getComputedStyle(pin).top);
-    const availableHeight = document.documentElement.clientHeight - inset - 12;
+    const viewportHeight = viewport.offsetHeight;
+    const availableHeight = viewportHeight - inset - 12;
     if (motion.matches && desktop.matches && pin.offsetHeight > availableHeight) {
       deck.setAttribute("data-compact", "");
       inset = parseFloat(getComputedStyle(pin).top);
     }
-    const fits = pin.offsetHeight + inset + 12 <= document.documentElement.clientHeight;
+    const fits = pin.offsetHeight + inset + 12 <= viewportHeight;
     if (!motion.matches || !fits || cards.length < 2) {
       deck.removeAttribute("data-pinned");
       deck.removeAttribute("data-compact");
@@ -135,10 +136,10 @@ const details: Record<string, {summary: string; short?: string; metrics?: [strin
     }
     step = desktop.matches
       ? Math.round(Math.min(520, Math.max(300, innerHeight * .56)))
-      : Math.round(Math.min(720, Math.max(340, innerHeight * .65)));
+      : Math.round(Math.min(560, Math.max(320, deck.clientWidth * 1.2)));
     deck.style.setProperty("--travel", (cards.length - 1) * step + "px");
     cards.forEach((card, i) => {
-      card.removeAttribute("id");
+      if (!wasPinned) card.removeAttribute("id");
       const stop = stops[i];
       stop.className = "deck-stop";
       stop.id = card.dataset.study!;
@@ -148,10 +149,28 @@ const details: Record<string, {summary: string; short?: string; metrics?: [strin
     if (!wasPinned && location.hash) stops.find(stop => "#" + stop.id === location.hash)?.scrollIntoView();
     paint();
   }
-  layout();
+  const viewport = document.createElement("span");
+  viewport.className = "deck-viewport";
+  viewport.setAttribute("aria-hidden", "true");
+  deck.append(viewport);
+
+  // The small viewport stays constant as mobile browser chrome slides in and out.
+  // Refit only when the usable layout actually changes.
+  let dimensions = "";
+  function refit() {
+    const next = [deck.clientWidth, viewport.offsetHeight, getComputedStyle(deck).getPropertyValue("--home-nav-height")].join("/");
+    if (next === dimensions) return;
+    dimensions = next;
+    layout();
+  }
+  const observer = new ResizeObserver(refit);
+  observer.observe(viewport);
+  const header = document.querySelector("[data-home-nav]");
+  if (header) observer.observe(header);
+  refit();
   document.fonts.ready.then(layout);
   motion.addEventListener("change", layout);
-  window.addEventListener("resize", layout);
+  window.addEventListener("resize", refit);
   window.addEventListener("pageshow", onScroll);
   window.addEventListener("scroll", onScroll, {passive:true});
 </script>
