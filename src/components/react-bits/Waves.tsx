@@ -647,7 +647,7 @@ const Waves = ({
       const awake = simulate(dt);
       render();
       const engaged = pointer.inside && s.mouseInteraction && Math.hypot(pointer.vx, pointer.vy) > 1;
-      if (!reduce || awake || engaged || ripples.length || state.intro < 1) raf = requestAnimationFrame(frame);
+      if ((!reduce && s.speed !== 0) || awake || engaged || ripples.length || state.intro < 1) raf = requestAnimationFrame(frame);
       else last = 0;
     };
 

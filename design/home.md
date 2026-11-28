@@ -4,7 +4,7 @@
 
 ## Introduction and shopping demo
 
-The opening pairs Abdullah’s portrait and introduction with a working example of conversational shopping. Give the visitor two direct actions, **View work** and **Contact on Upwork**. React Bits Waves draws a moving field of white lines over the blue background behind Piko. Fade the field toward the introduction so the portrait and type stay clear. A static gradient carries the composition when motion or WebGL is unavailable.
+Lead with Abdullah’s portrait, name, and role. After the hero leaves the viewport, show a compact portrait and name in the fixed navigation. Keep “I build” stationary. Show the first capability immediately, type the remaining two once, and leave the last one in place. Display a complete static headline with reduced motion or JavaScript disabled. Place Piko beside the introduction on desktop and below it on phones. The remaining projects appear in Selected work. Layer React Bits Waves over chalk. The field settles after its introduction and responds to pointer movement or taps. Reduced-motion visitors see the plain chalk surface. Fade the wave field into the chalk canvas before selected work.
 
 Piko opens with a shopper’s request and three shoes from the sample catalog. Each card uses its own image, store, product name, and price. Keep the conversation, result grid, and suggested reply visually distinct. Submitting the budget request appends a turn to the conversation. Piko replies, the price label changes, Vista Tempo leaves, and the remaining two cards move into place. The shopper can compare their prices or start over. Keep the chat history available as it grows and keep page scrolling under the visitor’s control.
 
@@ -21,8 +21,6 @@ Use the available viewport height to decide whether the tallest card and selecto
 
 ## Capabilities and contact
 
-After the last card releases, explain the three areas Abdullah works in. Use the React Bits Spotlight Card for pointer feedback on this quieter surface. Close with the direct Upwork invitation and a LinkedIn link.
+After the last project, invite visitors to get in touch about a project or a product engineering role. Offer the contact form, Upwork, and LinkedIn.
 
 The Mixpanel reference informed the fixed feature selector, change of scene within one frame, and clear boundary between the demonstration and evidence. The local portfolio uses project-specific imagery and ties the outcomes to named case studies. [Mixpanel homepage](https://mixpanel.com/home/)
-
-[React Bits Waves](https://reactbits.dev/backgrounds/waves) · [React Bits Spotlight Card](https://reactbits.dev/components/spotlight-card)

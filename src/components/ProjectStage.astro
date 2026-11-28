@@ -11,11 +11,11 @@ import after from "@/assets/selected/after.webp";
 
 const work = await getWork();
 const pairs = [{ photo: cove, name: "Cove Run", price: "$89" }, { photo: harbor, name: "Harbor Knit", price: "$96" }];
-const details: Record<string, {type: string; short?: string; metrics?: [string, string][]}> = {
-  piko: {type: "Conversational commerce", metrics: [["150+", "first-week beta users"]]},
-  lootmart: {type: "Local commerce", metrics: [["200+", "pilot customers"], ["~20 min", "delivery time"]]},
-  "visual-product-search": {short: "Visual search", type: "Computer vision"},
-  "ai-video-editing": {short: "AI video", type: "Generative video"},
+const details: Record<string, {summary: string; short?: string; metrics?: [string, string][]}> = {
+  piko: {summary: "I combined keyword and vector search so shoppers could describe what they wanted, then narrow the results in conversation.", metrics: [["150+", "first-week beta users"]]},
+  lootmart: {summary: "I built the storefront, merchant portal, and rider app that took a grocery order from checkout to delivery.", metrics: [["200+", "customers in four months"], ["~20 min", "delivery time"]]},
+  "visual-product-search": {short: "Visual search", summary: "I built a search demo that matches a handheld product photo to its catalog listing, even when the background and framing change."},
+  "ai-video-editing": {short: "AI video", summary: "I replaced a chocolate bar with a cheeseburger mid-bite. The original and edited footage show how closely the hand and mouth still line up."},
 };
 ---
 <section class="showcase" id="selected-work" aria-labelledby="work-heading">
@@ -34,8 +34,8 @@ const details: Record<string, {type: string; short?: string; metrics?: [string, 
             const info = details[data.slug];
             return <article class="study" data-study={data.slug} id={data.slug} aria-label={data.title}>
               <div class="study-copy">
-                <p class="study-type">{info?.type ?? data.role}</p>
-                <h3>{data.title}</h3><p class="study-body">{data.summary}</p>
+
+                <h3>{data.title}</h3><p class="study-role">{data.role}</p><p class="study-body">{info?.summary ?? data.summary}</p>
                 {info?.metrics && <dl class="study-metrics">{info.metrics.map(([value,label]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
                 <a class="study-link" href={'/work/'+data.slug+'/'} aria-label={'Read the '+data.title+' case study'}>Read case study <ArrowRight size={16} aria-hidden="true" /></a>
               </div>

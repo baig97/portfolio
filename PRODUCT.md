@@ -1,0 +1,17 @@
+# Abdullah Baig’s portfolio
+
+## Platform
+
+A static Astro website with interactive examples and MDX case studies.
+
+## Visitors and purpose
+
+Prospective clients and hiring managers can try a working shopping example, inspect Abdullah’s contribution to a project, and contact him directly. The site supports a quick scan on a phone and a longer technical read on desktop.
+
+## Product evidence
+
+Piko’s homepage demo uses a sample catalog. The first-week beta audience belongs to Piko. The four-month customer and delivery figures belong to LootMart. The visual search pair and original video footage demonstrate the other two projects. Keep the wording and evidence for each story in its MDX entry.
+
+## Interaction
+
+Visitors can narrow shoes by budget, compare prices, reset the demo, select a project, or follow a case-study link. Contact uses the existing Web3Forms integration, Upwork, and LinkedIn. Static reading and navigation must work without JavaScript.

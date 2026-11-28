@@ -35,17 +35,17 @@ const accessKey = import.meta.env.PUBLIC_WEB3FORMS_ACCESS_KEY?.trim();
   </div>
 </section>
 <style>
-.conversation {overflow:clip; background:radial-gradient(ellipse at 8% 110%,#3555af,transparent 62%),var(--site-video-background);color:white;}
+.conversation {overflow:clip; background:var(--site-video-background);color:white;}
 .conversation-inner {display:flex;align-items:center;gap:clamp(1.2rem,5vw,4.5rem);padding-block:clamp(3rem,7vw,6rem);}
 .conversation-face {position:relative;flex:none;isolation:isolate;}
-.conversation-face::before {content:"";position:absolute;inset:0;background:#a7bbff;border-radius:1.25rem 1.25rem 1.25rem .12rem;transform:rotate(-9deg) translate(-5px,5px);z-index:-1;}
 .conversation-face img {width:clamp(4.5rem,10vw,8rem);aspect-ratio:1;object-fit:cover;object-position:50% 35%;border:3px solid white;border-radius:1.25rem 1.25rem 1.25rem .12rem;}
-h2 {font:650 clamp(2rem,4.6vw,4rem)/1.04 var(--display);letter-spacing:-.055em;text-wrap:balance;}
+h2 {font:650 clamp(2rem,4.6vw,4rem)/1.04 var(--display);letter-spacing:-.04em;text-wrap:balance;}
 p {max-width:54ch;margin:.8rem 0 1.4rem;color:#e1e8ff;line-height:1.6;}
 .conversation-copy {flex:1;min-width:0;width:100%;}
 form {max-width:42rem;padding:.55rem 1rem .65rem;background:white;color:var(--site-foreground);border-radius:.85rem;}
 .email-line {display:flex;align-items:center;gap:.85rem;border-bottom:1px solid #e1e5ed;}
 [role=status],noscript {font-size:.8rem;color:var(--site-muted-foreground);}
+input::placeholder,textarea::placeholder {color:var(--site-muted-foreground);opacity:1;}
 input,textarea {font:inherit;color:inherit;background:transparent;}
 input {flex:1;min-width:0;padding:.65rem .2rem;}
 textarea {display:block;width:100%;padding:.8rem .2rem;resize:vertical;min-height:5rem;}
@@ -57,7 +57,7 @@ input:focus,textarea:focus {outline:none;box-shadow:inset 0 -2px var(--site-prim
   visibility:hidden;
   transition:grid-template-rows .22s ease, opacity .18s ease, visibility 0s linear .22s;
 }
-form:focus-within .subject-row, form[data-custom-subject] .subject-row {
+form:focus-within .subject-row, form[data-custom-subject] .subject-row, form[data-submitting] .subject-row, form[data-retry] .subject-row {
   grid-template-rows:1fr;
   opacity:1;
   visibility:visible;
@@ -112,6 +112,7 @@ a:hover {text-decoration:underline;} a:focus-visible {outline-color:white;}
     if (submit.disabled) return;
     const body = message.value.trim();
     if (!body) { message.setCustomValidity("Write a message before sending."); message.reportValidity(); return; }
+    form.toggleAttribute("data-submitting", true);
     submit.disabled = true;
     email.readOnly = subject.readOnly = message.readOnly = true;
     status.textContent = "Sending…";
@@ -129,12 +130,18 @@ a:hover {text-decoration:underline;} a:focus-visible {outline-color:white;}
       });
       const result = await response.json();
       if (!response.ok || result?.success !== true) throw new Error("Delivery failed");
+      form.removeAttribute("data-retry");
       form.reset();
       updateSubject();
       status.textContent = "Thanks for writing. Your message was sent.";
     } catch {
+      form.toggleAttribute("data-retry", true);
       status.textContent = "Delivery couldn’t be confirmed. Your message is still here. Try again or reach me below.";
-    } finally { submit.disabled = false; email.readOnly = subject.readOnly = message.readOnly = false; }
+    } finally {
+      form.removeAttribute("data-submitting");
+      submit.disabled = false;
+      email.readOnly = subject.readOnly = message.readOnly = false;
+    }
   });
   message.addEventListener("input", () => message.setCustomValidity(""));
 </script>

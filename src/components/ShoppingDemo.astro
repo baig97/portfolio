@@ -1,5 +1,5 @@
 ---
-import { ArrowUp, RotateCcw, Sparkles, SlidersHorizontal } from "lucide-react";
+import { ArrowUp, RotateCcw, ArrowUpRight } from "lucide-react";
 import cove from "@/assets/piko/cove-run.webp";
 import tempo from "@/assets/piko/vista-tempo.webp";
 import harbor from "@/assets/piko/harbor-knit.webp";
@@ -10,16 +10,18 @@ const products = [
 ];
 ---
 <section class="shop" aria-label="Piko conversational shopping demo">
-  <header class="shop-head">
-    <div class="shop-brand"><span class="shop-icon"><Sparkles size={20} aria-hidden="true" /></span><strong>Piko</strong></div>
-    <span class="shop-caption">Shopping assistant <span>Demo</span></span>
-  </header>
-  <div class="shop-body">
+  <div class="shop-conversation">
+    <header class="shop-head">
+      <h2>Piko<span>.</span></h2>
+      <p>Try the shopping assistant</p>
+    </header>
     <div class="chat-log" role="log" aria-live="polite" aria-label="Shopping conversation" tabindex="0">
       <p class="chat-user"><span class="sr-only">You said </span>Find lightweight road running shoes.</p>
       <p class="chat-piko"><strong>Piko</strong> Here are three pairs from the sample catalog.</p>
     </div>
-    <div class="shop-meta"><span>Running shoes</span><span data-filter><SlidersHorizontal size={12} aria-hidden="true" /><span>All prices</span></span></div>
+  </div>
+  <div class="shop-body">
+    <div class="shop-meta"><span>Running shoes</span><span data-filter><span>All prices</span></span></div>
     <div class="shop-grid" data-results>
       {products.map(p => <article class="shop-item" data-price={p.price}>
         <img src={p.photo.src} width={p.photo.width} height={p.photo.height} alt={p.color + " " + p.name + " shoe"} />
@@ -29,7 +31,7 @@ const products = [
   </div>
   <div class="shop-foot">
     <button type="button" class="prompt" data-prompt hidden><span>Show shoes under $100</span><ArrowUp size={17} aria-hidden="true" /></button>
-    <a class="shop-story" href="/work/piko/">Piko case study ↗</a>
+    <a class="shop-story" href="/work/piko/">Piko case study <ArrowUpRight size={14} aria-hidden="true"/></a>
     <button type="button" class="shop-reset" hidden aria-label="Start the shopping conversation over"><RotateCcw size={14} aria-hidden="true" />Start over</button>
   </div>
 </section>

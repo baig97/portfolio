@@ -2,7 +2,7 @@
 import "../styles/global.css";
 import Conversation from "@/components/Conversation.astro";
 import type { CollectionEntry } from "astro:content";
-import { getImage } from "astro:assets";
+import { Image, getImage } from "astro:assets";
 import portrait from "@/assets/abdullah-portrait.jpg";
 import { contact } from "@/lib/work";
 
@@ -46,9 +46,9 @@ const graph = {"@context":"https://schema.org","@graph":[person,{"@type":project
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header">
+    <header class="site-header" data-home-nav={isHome || undefined}>
       <div class="shell header-inner">
-        <a class="wordmark" href="/" aria-label={name + ", home"}>Abdullah Baig<span>.</span></a>
+        <a class="wordmark" href="/" aria-label={name + ", home"}>{isHome && <Image src={portrait} alt="" widths={[40,80]} sizes="32px" />}Abdullah Baig<span>.</span></a>
         <nav aria-label="Main navigation">
           <a href="/work/" aria-current={onWork ? (Astro.url.pathname === "/work/" ? "page" : "true") : undefined}>Work</a>
           <a href="#contact">Contact</a>
@@ -57,7 +57,7 @@ const graph = {"@context":"https://schema.org","@graph":[person,{"@type":project
     </header>
     <main id="main" tabindex="-1">
       <slot />
-      <Conversation defaultSubject={project?.contactSubject} heading={project?.invitation} note={project?.conversation} />
+      <Conversation defaultSubject={project?.contactSubject} heading={isHome ? "Get in touch" : project?.invitation} note={isHome ? "Have a project or a product engineering role in mind? I’d like to hear about it." : project?.conversation} />
       <slot name="after-contact" />
     </main>
     <footer class="site-footer">
@@ -68,3 +68,18 @@ const graph = {"@context":"https://schema.org","@graph":[person,{"@type":project
     </footer>
   </body>
 </html>
+
+
+<script>
+  const nav = document.querySelector<HTMLElement>("[data-home-nav]");
+  const hero = document.querySelector(".opening");
+  if (nav && hero) {
+    const update = () => nav.toggleAttribute("data-visible", hero.getBoundingClientRect().bottom <= 1);
+    update();
+    new IntersectionObserver(update, { rootMargin: "-1px 0px 0px" }).observe(hero);
+    new ResizeObserver(() => {
+      document.documentElement.style.setProperty("--home-nav-height", nav.offsetHeight + "px");
+    }).observe(nav);
+    window.addEventListener("pageshow", update);
+  }
+</script>

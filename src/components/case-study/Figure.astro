@@ -10,6 +10,6 @@ interface Props {
 const { image, alt, caption } = Astro.props;
 ---
 <figure class="case-figure">
-  <Image src={image} alt={alt} widths={[480, 800, 1000]} sizes="(min-width: 1100px) 900px, 90vw" />
+  <Image src={image} alt={alt} widths={[480, 800, 1000]} sizes="(min-width: 45.5rem) 43rem, calc(100vw - 2.5rem)" />
   {caption && <figcaption>{caption}</figcaption>}
 </figure>

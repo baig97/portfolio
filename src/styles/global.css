@@ -66,12 +66,11 @@ h1, h2, h3 { font-family: var(--display); }
 .missing { min-height: 53vh; }
 .missing a { margin-top: 1.5rem; }
 
-.case-study { padding-bottom: clamp(3.5rem, 8vw, 6rem); }
-.case-header { max-width: 52rem; padding-block: clamp(1.55rem, 4vw, 3rem) clamp(1.8rem, 4vw, 2.8rem); }
+.case-study { width: min(100% - 2.5rem, 43rem); padding-bottom: clamp(3.5rem, 8vw, 6rem); }
+.case-header { padding-block: clamp(1.55rem, 4vw, 3rem) clamp(1.8rem, 4vw, 2.8rem); }
 .case-header h1 { margin-top: .7rem; }
 .case-header p { max-width: 52ch; margin-bottom: .85rem; }
-.case-content { display: grid; gap: clamp(1.9rem, 5vw, 3.6rem); }
-.case-prose { width: min(100%, 43rem); margin-inline: auto; }
+.case-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.9rem, 5vw, 3.6rem); }
 .case-prose h2, .case-video h2 { font-size: clamp(1.45rem, 3vw, 2.15rem); font-weight: 650; letter-spacing: -.042em; line-height: 1.15; margin-bottom: .7rem; }
 .case-prose p, .case-prose li { line-height: 1.75; }
 .case-prose p + h2 { margin-top: 1.7rem; }
@@ -80,7 +79,6 @@ h1, h2, h3 { font-family: var(--display); }
 .case-prose ul { list-style: disc; }
 .case-prose ol { list-style: decimal; }
 .case-prose a { color: var(--site-primary); text-decoration: underline; text-underline-offset: .22em; }
-.case-content > .case-figure, .case-content > .case-video, .case-content > .case-comparison { width: min(100%, 56.25rem); margin-inline: auto; }
 .case-figure img, .case-video video { display: block; width: 100%; height: auto; border-radius: .75rem; }
 .case-figure img { background: var(--site-muted); border: 1px solid var(--site-border); }
 .case-video video { object-fit: contain; background: var(--site-video-background); }
@@ -114,3 +112,39 @@ h1, h2, h3 { font-family: var(--display); }
 }
 
 .project-tags { display:flex; flex-wrap:wrap; gap:.4rem 1rem; margin-top:1rem; padding-top:.8rem; border-top:1px solid var(--site-border); color:var(--site-muted-foreground); font-size:.8rem; }
+
+::selection { background: var(--site-primary); color: white; }
+input, textarea { caret-color: var(--site-primary); }
+.header-inner { min-height: 3.75rem; }
+.wordmark { letter-spacing: -.035em; }
+.page-heading h1,.case-header h1 { letter-spacing: -.04em; }
+.work-grid { display:block; }
+.work-grid .project-link { display:grid; grid-template-columns:minmax(11rem,17rem) minmax(0,1fr); align-items:center; gap:clamp(1.5rem,4vw,3.5rem); padding-block:1.25rem; background:transparent; border:0; border-top:1px solid var(--site-border); border-radius:0; }
+.work-grid .project-image { border-radius:.6rem; }
+.work-grid .project-card-copy { padding:0; max-width:58ch; gap:.35rem; }
+.work-grid h3 { font-size:clamp(1.55rem,3vw,2.4rem); letter-spacing:-.035em; }
+.index-role,.case-role { font-size:.85rem; font-weight:600; color:var(--site-primary); }
+.case-header { border-bottom:1px solid var(--site-border); margin-bottom:clamp(1.5rem,4vw,2.75rem); }
+.case-prose { max-width:57ch; margin-inline:auto; font-size:1.075rem; }
+
+.case-split { grid-template-columns: minmax(0,1fr); gap:1.75rem; }
+.site-footer { background: var(--site-background); }
+@media(max-width:619px) {
+  .work-grid .project-link { grid-template-columns:minmax(0,1fr); gap:.85rem; }
+}
+
+.site-header[data-home-nav] {
+  position:fixed; inset:0 0 auto; z-index:8; background:var(--site-background);
+  visibility:hidden; transform:translateY(-100%);
+}
+.site-header[data-home-nav][data-visible] { visibility:visible; transform:translateY(0); }
+[data-home-nav] .wordmark { display:flex; align-items:center; }
+[data-home-nav] .wordmark img { width:2rem; height:2rem; object-fit:cover; object-position:center 35%; border-radius:50%; margin-right:.55rem; }
+.work-grid .work-spotlight { padding:0; border:0; border-radius:.65rem; background:transparent; box-shadow:none; }
+.work-spotlight:focus-within { outline:2px solid var(--site-primary); outline-offset:2px; }
+@media(prefers-reduced-motion:no-preference) {
+  .site-header[data-home-nav][data-visible] { transition:transform .2s ease-out; }
+}
+
+.case-study[data-project="ai-video-editing"] { max-width:60ch; }
+.case-study[data-project="ai-video-editing"] .case-prose { width:100%; max-width:none; }

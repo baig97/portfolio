@@ -9,6 +9,8 @@ Studio Blue is the shared visual direction for Abdullah Baig’s portfolio. Use 
 
 Add a page guide here as the site grows. The page guides describe the Studio Blue implementation. Use them when updating the portfolio or adding work.
 
+The project-root DESIGN.md records the shared Impeccable design context.
+
 ## Palette
 
 The palette lives in [global.css](../src/styles/global.css). Use the semantic Tailwind and shadcn roles in components and the shared CSS variables in site-level rules.

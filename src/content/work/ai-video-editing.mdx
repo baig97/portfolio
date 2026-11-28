@@ -16,6 +16,7 @@ cover: ../../assets/work/ai-video-editing.png
 alt: Side-by-side frames showing a chocolate bar in the original shot and a cheeseburger in the edit.
 ---
 
+import FrameComparison from "@/components/case-study/FrameComparison.astro";
 import Prose from "@/components/case-study/Prose.astro";
 import Video from "@/components/case-study/Video.astro";
 import cover from "@/assets/work/ai-video-editing.png";
@@ -23,13 +24,19 @@ import SplitMedia from "@/components/case-study/SplitMedia.astro";
 
 <SplitMedia>
 
-<Video title="Before and after" description="The reel shows both edits alongside the original footage so you can compare the gestures and timing." src="/media/ai-video-editing.mp4" poster={cover} width={1200} height={900} />
+<Video title="Before and after" description="Watch the original and edited shots together. Follow the hand as it moves." src="/media/ai-video-editing.mp4" poster={cover} width={1200} height={900} />
 
 <Prose>
 
 ## One bite, two versions
 
 I used Gemini Omni 1.2 Flash to replace the chocolate bar mid-bite. Watch the original and the edit together. The hand, the food, and the mouth give you three points to check at the same instant.
+
+</Prose>
+
+<FrameComparison />
+
+<Prose>
 
 ## Why the pour needed another pass
 
