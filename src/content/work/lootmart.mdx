@@ -1,6 +1,7 @@
 ---
 title: LootMart
 slug: lootmart
+website: https://lootmart.com.pk
 summary: "A shopper taps order. A merchant packs the bag. A rider needs the right address. I built LootMart for all three."
 topic: Local marketplace fulfillment
 tags: ["Quick commerce", "Multi-store marketplace", "Order fulfillment"]
@@ -38,7 +39,15 @@ During a four-month pilot, LootMart served more than 200 customers with deliveri
 
 ## What did merchants need from the catalog?
 
-After interviewing about 20 merchants, I redesigned the catalog around the way availability varied by category. The shopper saw one storefront. Each merchant needed a way to manage what their own store could actually sell.
+I interviewed about 20 merchants. A mobile phone vendor wanted to list one phone with several variants, such as storage capacity and color. A grocery store owner needed to list a large assortment of products. A vegetable seller needed to price and sell produce by weight.
+
+Those interviews shaped a catalog redesign I’m still working on. I modeled it on Shopify’s metafields so merchants can record details specific to what they sell, such as a phone’s storage capacity or a price per kilogram for vegetables.
+
+## How do shoppers want to search?
+
+Shoppers wanted to find products quickly using filters relevant to the category they were browsing. For phones, shoppers wanted to filter by storage capacity or color. For fresh produce, they wanted to filter by weight.
+
+I’m building a hybrid search system in Elasticsearch to support that experience. Full-text search matches names and model numbers, while semantic search finds related products when a shopper’s wording differs from the listing. Category filters narrow those results to the specifications the shopper chooses.
 
 ## What happens if an order gets interrupted?
 

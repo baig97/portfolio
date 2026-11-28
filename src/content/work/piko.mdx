@@ -1,6 +1,7 @@
 ---
 title: Piko
 slug: piko
+website: https://trypiko.app
 summary: "Ask for running shoes. Add a budget. Piko remembers which shoes you meant and narrows the shortlist across stores."
 topic: Conversational shopping
 tags: ["Conversational commerce", "Agentic commerce", "Hybrid product search"]
@@ -34,8 +35,10 @@ That last step is where conversational commerce meets agentic commerce in this d
 
 ## How does Piko search across stores?
 
-I built crawlers to bring store listings into one catalog. For retrieval, I combined two Elasticsearch rankings. Full-text search picks up exact product names. Vector search helps when a shopper describes an item in their own words. Reciprocal rank fusion combines their positions into one shortlist.
+I built the first version of Piko using Shopify’s MCP. I used Shopify’s APIs to bring product listings from different stores into one catalog.
 
-I took Piko from customer discovery to a public beta. More than 150 people used it in its first week.
+Later, I built a search system for that catalog in Elasticsearch. Full-text search picks up exact product names. Vector search helps when a shopper describes an item in their own words. Reciprocal rank fusion combines their positions into one shortlist.
+
+I took Piko from customer discovery to a public beta. More than 200 people used Piko in its first two weeks.
 
 </Prose>

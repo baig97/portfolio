@@ -12,7 +12,7 @@ Piko opens with a shopper’s request and three shoes from the sample catalog. E
 
 The case studies share one reading position. The project selector stays still above the card. Scrolling forward brings the next sheet up over the previous one, and scrolling back reverses the handoff. Selecting a project jumps directly to its settled state. Each card has its own link to the full story.
 
-- **Piko** pairs a shortlist comparison with beta adoption. The 150+ first-week users belong here.
+- **Piko** pairs a shortlist comparison with beta adoption. More than 200 people used Piko in its first two weeks.
 - **LootMart** pairs the grocery bag from its original artwork with the four-month pilot. Keep its 200+ customers and roughly 20-minute deliveries together.
 - **Visual Product Search** places the query photo and retrieved catalog image on either side of an arrow.
 - **AI Video Editing** puts the original and edited frames side by side. The full case study contains the native 4:3 reel.

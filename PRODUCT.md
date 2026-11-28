@@ -10,7 +10,7 @@ Prospective clients and hiring managers can try a working shopping example, insp
 
 ## Product evidence
 
-Piko’s homepage demo uses a sample catalog. The first-week beta audience belongs to Piko. The four-month customer and delivery figures belong to LootMart. The visual search pair and original video footage demonstrate the other two projects. Keep the wording and evidence for each story in its MDX entry.
+Piko’s homepage demo uses a sample catalog. More than 200 people used Piko in its first two weeks. The four-month customer and delivery figures belong to LootMart. The visual search pair and original video footage demonstrate the other two projects. Keep the wording and evidence for each story in its MDX entry.
 
 ## Interaction
 

@@ -9,6 +9,7 @@ const work = defineCollection({
     slug: z.string(),
     summary: z.string(),
     role: z.string(),
+    website: z.url().optional(),
     topic: z.string().optional(),
     tags: z.array(z.string()).default([]),
     invitation: z.string().optional(),
