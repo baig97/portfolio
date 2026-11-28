@@ -12,3 +12,6 @@ dist/
 # Local files and logs
 .DS_Store
 *.log
+
+.impeccable/
+.agents/
