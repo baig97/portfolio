@@ -1,0 +1,105 @@
+---
+import Layout from "@/layouts/SiteLayout.astro";
+import ShoppingDemo from "@/components/ShoppingDemo.astro";
+import { Image } from "astro:assets";
+import pikoPreview from "@/assets/work/ecommerce-search-social.jpg";
+import shoe from "@/assets/piko/cove-run.webp";
+import query from "@/assets/selected/query.webp";
+import match from "@/assets/selected/match.webp";
+import harbor from "@/assets/piko/harbor-knit.webp";
+import { ArrowRight, ArrowUpRight, Smartphone, Carrot } from "lucide-react";
+import "@/styles/home.css";
+
+const examples = [
+  { title: "When a shopper changes their mind", slug: "piko", label: "Piko", text: "A shopper asks for running shoes, then adds a budget. In Piko, I combined keyword and vector search in Elasticsearch so the assistant could narrow the same shortlist across stores." },
+  { title: "When the query is a photo", slug: "visual-product-search", label: "Visual Product Search", text: "A shopper has a photo of a ghee tin and wants the same item. My demo retrieves visually similar catalog images, then ranks the shortlist a second time to find the match." },
+  { title: "When each category needs different filters", slug: "lootmart", label: "LootMart", text: "A phone seller needs storage and color variants. A produce seller sells by weight. Interviews with about 20 merchants shaped how I’m rebuilding LootMart’s catalog and search filters." },
+];
+---
+<Layout title="Ecommerce Search Engineering" description="Explore ecommerce search engineering with Abdullah Baig. Try a shopping assistant and see how hybrid search, photo matching, and category filters work on a product catalog."
+  socialImage={{ src: pikoPreview, alt: "Piko’s shopping assistant shows three running shoe recommendations and their prices." }}
+  inquiry={{ heading: "Discuss your catalog search", note: "What did a shopper search for, and what should they have found? A sample query and the listing you expected are a good place to start.", subject: "Ecommerce catalog search" }}>
+  <section class="shell search-intro">
+    <div>
+      <h1>Ecommerce search engineering</h1>
+      <p>Shoppers describe what they want in their own words. Your catalog has product names, prices, and variants. I build search that connects the two.</p>
+      <a class="contact-link" href="#contact">Discuss your catalog search <ArrowUpRight size={17} aria-hidden="true" /></a>
+    </div>
+    <div class="example"><ShoppingDemo /></div>
+  </section>
+  <section class="shell studies">
+    <h2>Three ways shoppers search</h2>
+    {examples.map(({title,slug,label,text}) => <article>
+      <div class="case-copy">
+        <h3>{title}</h3>
+        <p>{text}</p>
+        <a href={'/work/' + slug + '/'} aria-label={'Read the '+label+' case study'}>{label} case study <ArrowUpRight size={15} aria-hidden="true" /></a>
+      </div>
+      <div class="scene" data-project={slug}>
+        {slug === "piko" && <div class="shortlist">
+          <p>“Show me pairs under $100.”</p>
+          <div class="pairs">{[{photo:shoe,name:"Cove Run",price:"$89"},{photo:harbor,name:"Harbor Knit",price:"$96"}].map(({photo,name,price}) =>
+            <figure><Image src={photo} width={340} alt="" loading="lazy"/><figcaption>{name} <b>{price}</b></figcaption></figure>)}</div>
+        </div>}
+        {slug === "visual-product-search" && <div class="retrieval">
+          <figure><Image src={query} width={230} alt="A shopper holding a ghee tin" loading="lazy"/><figcaption>Shopper photo</figcaption></figure>
+          <ArrowRight size={18} aria-hidden="true"/>
+          <figure><Image src={match} width={230} alt="Matching tin photographed for the catalog" loading="lazy"/><figcaption>Catalog match</figcaption></figure>
+        </div>}
+        {slug === "lootmart" && <div class="catalog">
+          <div class="category">
+            <Smartphone className="category-icon" size={36} strokeWidth={1.6} aria-hidden="true"/>
+            <strong>Phones</strong>
+            <dl><dt>Storage</dt><dd>128 GB</dd><dt>Color</dt><dd>Black</dd></dl>
+          </div>
+          <div class="category">
+            <Carrot className="category-icon" size={36} strokeWidth={1.6} aria-hidden="true"/>
+            <strong>Fresh produce</strong>
+            <dl><dt>Weight</dt><dd>500 g</dd></dl>
+          </div>
+        </div>}
+      </div>
+    </article>)}
+  </section>
+</Layout>
+<style>
+  .search-intro { display:grid; grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr); align-items:center; gap:clamp(2rem,5vw,5rem); padding-block:clamp(3rem,7vw,6rem); }
+  h1,h2,h3 { font-family:var(--display); text-wrap:balance; }
+  h1 { font-size:clamp(2.45rem,4.7vw,4.25rem); line-height:1.02; letter-spacing:-.04em; }
+  .search-intro p { max-width:42ch; margin-block:1.25rem; font-size:1.1rem; line-height:1.55; }
+  .contact-link,.studies a { display:inline-flex; align-items:center; gap:.45rem; font-weight:650; }
+  .contact-link { background:var(--site-foreground); color:white; border-radius:2rem; padding:.85rem 1.15rem; }
+  .contact-link:hover { background:var(--site-primary); }
+  .example :global(.shop) { grid-template-columns:minmax(0,1fr); }
+  .example :global(.shop-conversation) { grid-row:auto; }
+  .example :global(.shop-foot) { grid-column:1; }
+  .studies { padding-bottom:clamp(3rem,7vw,6rem); }
+  h2 { font-size:clamp(2rem,4vw,3.1rem); line-height:1.1; letter-spacing:-.035em; margin-bottom:2rem; }
+  article { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.86fr); align-items:center; gap:clamp(2rem,6vw,6rem); padding:2rem 0; border-top:1px solid var(--site-border); }
+  h3 { font-weight:650; font-size:clamp(1.5rem,2.5vw,2rem); letter-spacing:-.035em; line-height:1.12; }
+  .case-copy p { margin-top:.75rem; max-width:56ch; line-height:1.6; }
+  .scene { border-radius:.85rem; padding:clamp(1rem,2.5vw,2rem); min-height:12rem; display:grid; align-items:center; }
+  .scene[data-project=piko] { background:#e8eeff; color:#172e69; }
+  .shortlist > p { font-weight:650; margin-bottom:.65rem; }
+  .pairs,.retrieval { display:flex; align-items:center; justify-content:center; gap:.75rem; }
+  figure { margin:0; min-width:0; }
+  .pairs figure { flex:1; }
+  .pairs img { width:100%; height:5rem; object-fit:cover; }
+  .scene img { display:block; border-radius:.45rem; }
+  figcaption { margin-top:.4rem; font-size:.8rem; font-weight:600; }
+  .pairs figcaption { display:flex; justify-content:space-between; gap:.35rem; }
+  .scene[data-project=visual-product-search] { background:#e3f2ec; color:#19463d; }
+  .retrieval figure { width:36%; }
+  .retrieval img { width:100%; height:7rem; object-fit:contain; background:white; }
+  .scene[data-project=lootmart] { background:#fff1d3; color:#422a14; }
+  .catalog { display:grid; grid-template-columns:1fr 1fr; }
+  .category { display:grid; align-content:start; justify-items:start; gap:.55rem; padding-inline:.25rem 1rem; }
+  .category + .category { border-inline-start:1px solid #d9bd84; padding-inline:clamp(1rem,2vw,2rem) 0; }
+  .category :global(.category-icon) { color:#875119; }
+  .category strong { font:650 1.1rem/1.2 var(--display); }
+  .category dl { display:grid; grid-template-columns:auto auto; gap:.25rem .65rem; font-size:.82rem; }
+  .category dd { margin:0; font-weight:650; }
+  .studies a { margin-top:.65rem; color:var(--site-primary); }
+  .studies a:hover { text-decoration:underline; }
+  @media(max-width:780px) { .search-intro,article { grid-template-columns:minmax(0,1fr); } article { gap:1.15rem; } }
+</style>
