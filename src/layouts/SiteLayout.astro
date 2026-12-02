@@ -63,6 +63,7 @@ const graph = {"@context":"https://schema.org","@graph":[person,{"@type":project
         <a class="wordmark" href="/" aria-label={name + ", home"}>{isHome && <Image src={portrait} alt="" widths={[40,80]} sizes="32px" />}Abdullah Baig<span>.</span></a>
         <nav aria-label="Main navigation">
           <a href="/work/" aria-current={onWork ? (Astro.url.pathname === "/work/" ? "page" : "true") : undefined}>Work</a>
+          {isHome && <a href="#experience">Experience</a>}
           <a href="#contact">Contact</a>
         </nav>
       </div>

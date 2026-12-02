@@ -1,0 +1,35 @@
+---
+interface Props { kind: number }
+const {kind} = Astro.props;
+---
+<svg viewBox="0 0 320 112" aria-hidden="true" class:list={["diagram","tone-"+kind]}>
+  {kind === 0 && <>
+    {[0,1,2,3,4].map((n)=><path d={`M-5 ${19+n*13} C80 ${-5+n*17},95 ${58+n*9},154 ${31+n*11} S245 ${20+n*12},327 ${21+n*13}`} stroke={["#456bb5","#ba6b3f","#50836e","#715894","#975263"][n]} fill="none" stroke-width="4"/>)}
+    <path d="M129 29v-9h11m38 0h11v9m0 51v9h-11m-38 0h-11v-9" stroke="#17294a" fill="none" stroke-width="2"/>
+  </>}
+  {kind===1 && <g stroke-linecap="round" stroke-linejoin="round">
+    <defs>
+      <pattern id="alpha-grid" width="12" height="12" patternUnits="userSpaceOnUse">
+        <rect width="12" height="12" fill="#e5f1eb"/><path d="M0 0h6v6H0zM6 6h6v6H6z" fill="#cadfd4"/>
+      </pattern>
+      <path id="profile-mask" d="M0 66V56q2-6 13-11l6-5v-6q-6-4-8-12Q8 8 18 4q10-5 17 2 5 4 4 13l4 7-5 2-1 7q-2 4-9 3v6l11 6q9 4 10 16Z"/>
+    </defs>
+    <rect x="39" y="17" width="82" height="78" rx="5" fill="#b0cfc2"/>
+    <path d="M40 73l31-29 49 34v16H40Z" fill="#94b9aa"/>
+    <use href="#profile-mask" x="56" y="28" fill="#446c60"/>
+    <path d="M138 56h32m-7-6 7 6-7 6" stroke="#446c60" stroke-width="2" fill="none"/>
+    <rect x="189" y="17" width="82" height="78" rx="5" fill="url(#alpha-grid)"/>
+    <use href="#profile-mask" x="206" y="28" fill="#446c60"/>
+    <path d="M185 24v-10h10m71 0h9v10m0 64v10h-10m-71 0h-9V88" fill="none" stroke="#446c60" stroke-width="2"/>
+  </g>}
+  {kind===2 && <g stroke="#555b95" stroke-width="1.6" stroke-linejoin="round">
+    {[0,1].map(n=><g transform={n?"translate(241 103) rotate(180)":"translate(67 9)"}>
+      <path d="M0 22 40 0l42 22-40 23z" fill="#c9c8ec"/><path d="M0 22v34l42 23V45z" fill="#a8a9d7"/><path d="m42 45 40-23v34L42 79z" fill="#dadcf0"/>
+      <path d="m0 22 42 57m-2-79 2 45 40 11" fill="none"/>
+    </g>)}
+  </g>}
+</svg>
+<style>
+  .diagram{display:block;width:100%;height:clamp(6rem,10vw,9rem);border-radius:.5rem}
+  .tone-0{background:#e6ecf6}.tone-1{background:#e3efea}.tone-2{background:#ebeaf6}
+</style>

@@ -1,0 +1,81 @@
+---
+import { ChevronDown } from "lucide-react";
+import WorkFigure from "./WorkFigure.astro";
+
+const roles = [
+  { company: "Cowlar", dates: "Sep–Nov 2023", role: "ML/AI Design Engineer", title: "Reading fibres in the right order", result: "About 5× faster in evaluation", detail: "I built a vision system that checked the colour sequence inside a fibre-optic cable. Cropping the image to the fibres and changing how the system read their sequence made the full inspection pipeline about five times faster in evaluation." },
+  { company: "QOVES Studio", dates: "Dec 2023–Jun 2024", role: "Generative AI Engineer · Part-time", title: "Preparing images for facial analysis", result: "Three manual steps automated", detail: "QOVES uses facial analysis to give clients personalized, non-surgical recommendations. I built a Python pipeline for its reports that removed backgrounds, applied motion blur, and graded colours, three steps editors had handled in Photoshop." },
+  { company: "Komaspec", dates: "Feb 2024–Mar 2026", role: "Computer Vision Engineer · Contract", title: "Finding a fit between 3D parts", result: "Typical checks under 1 ms", detail: "Komaspec’s stacking tool needed to test arrangements of parts without letting them overlap. I built a Python collision engine that the tool could call for each arrangement. A typical check took under a millisecond on the meshes I evaluated." },
+];
+---
+<section id="experience" aria-label="Engineering experience">
+  <div class="shell">
+      <h2>I’ve built AI for manufacturing and beauty tech.</h2>
+      <div class="timeline">
+        {roles.map((r,i) => <article>
+          <p class="date">{r.dates}</p>
+          <div class="track" aria-hidden="true"><i></i></div>
+          <WorkFigure kind={i} />
+          <p class="company">{r.company}</p><h3>{r.title}</h3>
+          <details><summary>{r.result}<ChevronDown size={16}/></summary><div class="answer"><p>{r.detail}</p><small>{r.role}</small></div></details>
+        </article>)}
+      </div>
+  </div>
+</section>
+<script>
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  document.querySelectorAll<HTMLDetailsElement>("#experience details").forEach(details => {
+    const summary = details.querySelector("summary")!;
+    const answer = details.querySelector<HTMLElement>(".answer")!;
+    let animation: Animation | undefined;
+    let expanding = false;
+    summary.addEventListener("click", event => {
+      if (motion.matches) {
+        animation?.cancel();
+        animation = undefined;
+        delete details.dataset.closing;
+        return;
+      }
+      event.preventDefault();
+      expanding = animation ? !expanding : !details.open;
+      const start = details.open ? answer.getBoundingClientRect().height : 0;
+      animation?.cancel();
+      details.open = true;
+      details.toggleAttribute("data-closing", !expanding);
+      const end = expanding ? answer.scrollHeight : 0;
+      animation = answer.animate([{height: start + "px"}, {height: end + "px"}],
+        {duration: 300, easing: "cubic-bezier(.22,.68,.2,1)", fill: "both"});
+      animation.onfinish = () => {
+        details.open = expanding;
+        animation?.cancel();
+        animation = undefined;
+        delete details.dataset.closing;
+      };
+    });
+  });
+</script>
+<style>
+  section {padding-block:clamp(2.5rem,6vw,5rem);background:var(--site-surface);scroll-margin-top:var(--home-nav-height,4rem)}
+  small,.date,.company{font-size:.85rem;color:var(--site-muted-foreground)}
+  h2{font:620 clamp(2.2rem,4.5vw,3.9rem)/1.04 var(--display);letter-spacing:-.04em;max-width:23ch;text-wrap:balance;margin-bottom:clamp(1.6rem,4vw,3rem)}
+  h3{font:620 clamp(1.4rem,2.2vw,2rem)/1.12 var(--display);letter-spacing:-.03em;text-wrap:balance}
+  .timeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .timeline article{padding-right:1.5rem}
+  .timeline .track{position:relative;border-top:2px solid var(--site-border);margin:.85rem -1.5rem 1.2rem 0}
+  .track i{position:absolute;top:-5px;width:9px;height:9px;background:var(--site-primary);border-radius:50%}
+  .timeline article:last-child .track{margin-right:0}
+  .timeline .company{margin:1rem 0 .35rem;font-weight:650}
+  details{margin-top:.7rem;color:var(--site-muted-foreground)}
+  summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:.4rem;color:var(--site-primary);font-weight:600;min-height:44px}
+  summary::-webkit-details-marker{display:none}
+  details[open]:not([data-closing]) summary :global(svg){transform:rotate(180deg)}
+  .answer{overflow:hidden}
+  .answer p{line-height:1.55;padding:.5rem 0}
+  @media(prefers-reduced-motion:no-preference){summary :global(svg){transition:transform .3s ease}}
+  @media(max-width:700px){
+    .timeline{grid-template-columns:1fr}
+    .timeline article{position:relative;padding:0 0 1.25rem 1rem;border-left:1px solid var(--site-border)}
+    .timeline .track{position:absolute;left:-5px;top:.7rem;border:0;margin:0}
+    .timeline .date{margin-bottom:.65rem}
+  }
+</style>

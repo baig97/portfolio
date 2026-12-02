@@ -2,14 +2,15 @@
 import { Image } from "astro:assets";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import Layout from "@/layouts/SiteLayout.astro";
-import Waves from "@/components/react-bits/Waves";
 import TextType from "@/components/react-bits/TextType";
+import Waves from "@/components/react-bits/Waves";
 import portrait from "@/assets/abdullah-portrait.jpg";
+import EngineeringExperience from "@/components/EngineeringExperience.astro";
 import ProjectStage from "@/components/ProjectStage.astro";
 import ShoppingDemo from "@/components/ShoppingDemo.astro";
 import "@/styles/home.css";
 
-const capabilities = ["AI assistants.", "search tools.", "web apps."];
+const capabilities = ["find products by photo.", "turn searches into shortlists.", "automate video edits."];
 ---
 <Layout description="Abdullah Baig builds AI search tools, including a shopping assistant and a visual search demo that matches product photos to catalog listings.">
   <section class="opening" aria-labelledby="intro">
@@ -25,28 +26,33 @@ const capabilities = ["AI assistants.", "search tools.", "web apps."];
           <div><strong>Abdullah Baig</strong><span>Product engineer · Applied AI</span></div>
         </div>
         <h1 id="intro" class="typed-headline">
-          I build
+          I help teams
           <span class="headline-ending">
             <span class="headline-copy">{capabilities[0]}</span>
+            {capabilities.slice(1).map(phrase => <span class="sizing-copy" aria-hidden="true">{phrase}</span>)}
             <span class="headline-animation" aria-hidden="true"><TextType
-              client:media="(prefers-reduced-motion: no-preference)"
-              as="span" text={capabilities} startWithFullText={true}
-              typingSpeed={56} deletingSpeed={28} pauseDuration={2200}
-              loop={false} showCursor={false} /></span>
+              client:media="(prefers-reduced-motion: no-preference)" as="span"
+              text={capabilities} startWithFullText={true} typingSpeed={48}
+              deletingSpeed={23} pauseDuration={2100} loop={false} showCursor={false} /></span>
           </span>
         </h1>
-        <p>Explore my <a class="service-link" href="/ecommerce-search-engineering/">ecommerce search engineering</a> work, from the search index to the interface. Give Piko a budget to narrow the shortlist.</p>
+        <p>I founded Piko, an AI shopping assistant, and LootMart, a local delivery marketplace.</p>
+        <p class="experience">Previously an AI engineer at Cowlar (YC W17).</p>
         <div class="masthead-links">
-          <a href="#selected-work">Explore my work <ArrowDown size={15} aria-hidden="true"/></a>
+          <a href="#experience">Explore my work <ArrowDown size={15} aria-hidden="true"/></a>
           <a href="#contact">Get in touch <ArrowUpRight size={15} aria-hidden="true"/></a>
         </div>
       </div>
       <ShoppingDemo />
     </div>
   </section>
+  <EngineeringExperience />
   <ProjectStage />
 </Layout>
 
 <style>
-  .service-link { color: var(--site-primary); text-decoration: underline; text-underline-offset: .18em; }
+  .introduction > .experience { font-size: .875rem; margin-block: .4rem; }
+  .headline-ending { display: grid; }
+  .headline-copy, .sizing-copy { grid-area: 1 / 1; }
+  .sizing-copy { visibility: hidden; }
 </style>

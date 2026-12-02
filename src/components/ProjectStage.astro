@@ -1,176 +1,142 @@
 ---
 import { Image } from "astro:assets";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { getWork } from "@/lib/work";
+import { ArrowRight, ArrowUpRight, Store, Bike, ShoppingBag } from "lucide-react";
+import piko from "@/assets/work/piko.png";
+import bag from "@/assets/selected/lootmart-delivery.webp";
 import cove from "@/assets/piko/cove-run.webp";
-import harbor from "@/assets/piko/harbor-knit.webp";
+import vista from "@/assets/piko/vista-tempo.webp";
 import query from "@/assets/selected/query.webp";
 import match from "@/assets/selected/match.webp";
 import before from "@/assets/selected/before.webp";
 import after from "@/assets/selected/after.webp";
-
-const work = await getWork();
-const pairs = [{ photo: cove, name: "Cove Run", price: "$89" }, { photo: harbor, name: "Harbor Knit", price: "$96" }];
-const details: Record<string, {summary: string; short?: string; metrics?: [string, string][]}> = {
-  piko: {summary: "I combined keyword and vector search so shoppers could describe what they wanted, then narrow the results in conversation.", metrics: [["200+", "users in the first two weeks"]]},
-  lootmart: {summary: "I built the storefront, merchant portal, and rider app that took a grocery order from checkout to delivery.", metrics: [["200+", "customers in four months"], ["~20 min", "delivery time"]]},
-  "visual-product-search": {short: "Visual search", summary: "I built a search demo that matches a handheld product photo to its catalog listing, even when the background and framing change."},
-  "ai-video-editing": {short: "AI video", summary: "I replaced a chocolate bar with a cheeseburger mid-bite. The original and edited footage show how closely the hand and mouth still line up."},
-};
 ---
-<section class="showcase" id="selected-work" aria-labelledby="work-heading">
-  <div class="shell">
-    <div class="deck" data-deck>
-      <div class="deck-pin">
-        <div class="showcase-heading">
-      <h2 id="work-heading">Selected work</h2>
-      <a class="text-link" href="/work/">All projects <ArrowUpRight size={16} aria-hidden="true" /></a>
-        </div>
-        <nav class="deck-nav" aria-label="Jump to a featured project">
-          {work.map(({data}) => <a href={'#'+data.slug}>{details[data.slug]?.short ?? data.title}</a>)}
-        </nav>
-        <div class="deck-window">
-          {work.map(({data}) => {
-            const info = details[data.slug];
-            return <article class="study" data-study={data.slug} id={data.slug} aria-label={data.title}>
-              <div class="study-copy">
-
-                <h3>{data.title}</h3><p class="study-role">{data.role}</p><p class="study-body">{info?.summary ?? data.summary}</p>
-                {info?.metrics && <dl class="study-metrics">{info.metrics.map(([value,label]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
-                <a class="study-link" href={'/work/'+data.slug+'/'} aria-label={'Read the '+data.title+' case study'}>Read case study <ArrowRight size={16} aria-hidden="true" /></a>
-              </div>
-              <div class="study-art">
-                {data.slug === "piko" ? <div class="piko-scene">
-                  <p>Which pair costs less?</p>
-                  <div class="scene-pairs">{pairs.map(({photo, name, price}) =>
-                    <figure><img src={photo.src} alt="" width="215" height="173"/><figcaption>{name} <b>{price}</b></figcaption></figure>)}</div>
-                </div> : data.slug === "lootmart" ? <div class="market-scene">
-                  <Image src={data.cover} alt={data.alt} widths={[320, 480, 800, 1000]} sizes="(max-width: 789px) 260px, (max-height: 700px) 320px, 480px" loading="eager" />
-                </div>
-                : data.slug === "visual-product-search" ? <div class="match-scene">
-                  <figure><img src={query.src} width={query.width} height={query.height} alt="Handheld photo of a ghee tin"/><figcaption>Query photo</figcaption></figure>
-                  <ArrowRight size={21} aria-hidden="true"/>
-                  <figure><img src={match.src} width={match.width} height={match.height} alt="Catalog photo of the matching tin"/><figcaption>Retrieved match</figcaption></figure>
-                </div> : data.slug === "ai-video-editing" ? <div class="edit-scene">
-                  <figure><img src={before.src} width={before.width} height={before.height} alt="Original shot with a chocolate bar"/><figcaption>Original</figcaption></figure>
-                  <figure><img src={after.src} width={after.width} height={after.height} alt="Edited shot with a cheeseburger"/><figcaption>Edited</figcaption></figure>
-                </div> : <Image src={data.cover} alt={data.alt} width={640}/>}
-              </div>
-            </article>;
-          })}
-        </div>
+<section class="founders shell" id="selected-work" aria-label="Products I founded">
+  <h2>Two products I took to market.</h2>
+  <article class="launch piko" id="piko">
+    <div class="story">
+      <h3>Piko</h3>
+      <p class="result"><strong>200+</strong> users in the first two weeks.</p>
+      <p>I launched an AI shopping assistant that remembers what a shopper wants as they compare products across stores.</p>
+      <a href="/work/piko/">Inside Piko <ArrowUpRight size={16}/></a>
+    </div>
+    <div class="recording">
+      <video controls playsinline preload="none" poster={piko.src} aria-label="Piko demo showing a shopper refining a shortlist of running shoes">
+        <source src="/media/piko-demo.mp4" type="video/mp4"/>
+      </video>
+    </div>
+  </article>
+  <article class="launch lootmart" id="lootmart">
+    <div class="story">
+      <h3>LootMart</h3>
+      <p class="result"><strong>~20 min</strong> from order to delivery.</p>
+      <p>I built a marketplace for nearby shops. Its storefront, merchant portal, and rider app served over 200 customers during a four-month pilot.</p>
+      <a href="/work/lootmart/">Inside LootMart <ArrowUpRight size={16}/></a>
+    </div>
+    <div class="delivery">
+      <Image src={bag} alt="A paper bag filled with groceries" widths={[320,560,800]} sizes="(max-width: 700px) 92vw, 36vw"/>
+      <div class="slip"><p>Order journey</p>
+        <ol><li><ShoppingBag/>Order placed</li><li><Store/>Packed by the shop</li><li><Bike/>Delivered by rider</li></ol>
       </div>
     </div>
+  </article>
+</section>
+<section class="services shell" id="services" aria-labelledby="services-title">
+  <h2 id="services-title">What I can build for you.</h2>
+  <div class="examples">
+    <article id="ecommerce-search">
+      <div class="sample budget">
+        <div class="shoe-pair">
+          <figure><Image src={cove} width={240} alt="Cove Run shoe"/><figcaption>Cove Run <b>$89</b></figcaption></figure>
+          <figure class="over"><Image src={vista} width={240} alt="Vista Tempo shoe"/><figcaption>Vista Tempo <b>$134</b></figcaption></figure>
+        </div>
+        <label><input type="checkbox"/> Only show pairs under $100</label>
+      </div>
+      <h3>Ecommerce search engineering</h3><p>Turn a shopper’s own words into a shortlist they can narrow by price, size, or category.</p>
+      <a href="/ecommerce-search-engineering/">Explore catalog search <ArrowUpRight size={16}/></a>
+    </article>
+    <article id="visual-product-search">
+      <div class="sample retrieval">
+        <figure><Image src={query} width={200} alt="A handheld photo of a ghee tin"/><figcaption>Shopper photo</figcaption></figure>
+        <ArrowRight size={18} aria-hidden="true"/>
+        <figure><Image src={match} width={200} alt="The same ghee tin in the catalog"/><figcaption>Catalog match</figcaption></figure>
+      </div>
+      <h3>Visual product search</h3><p>Find the catalog item in a shopper’s photo, even when the framing and background change.</p>
+      <a href="/work/visual-product-search/">See how matching works <ArrowUpRight size={16}/></a>
+    </article>
+    <article id="ai-video-editing">
+      <div class="sample comparison">
+        <div class="frames">
+          <Image src={after} width={520} alt="Edited frame with a cheeseburger"/>
+          <Image class="original" src={before} width={520} alt="Original frame with a chocolate bar"/>
+          <span class="divider"></span>
+        </div>
+        <label>Original <input type="range" min="0" max="100" value="50" aria-label="Original frame coverage"/> Edited</label>
+      </div>
+      <h3>AI video editing</h3><p>Replace an object in a moving shot while keeping the original gesture and timing.</p>
+      <a href="/work/ai-video-editing/">Watch the edited footage <ArrowUpRight size={16}/></a>
+    </article>
   </div>
 </section>
-
 <script>
-  const deck = document.querySelector<HTMLElement>("[data-deck]")!;
-  const pin = deck.querySelector<HTMLElement>(".deck-pin")!;
-  const cards = [...deck.querySelectorAll<HTMLElement>("[data-study]")];
-  const links = [...deck.querySelectorAll<HTMLAnchorElement>(".deck-nav a")];
-  const desktop = matchMedia("(min-width: 790px)");
-  const motion = matchMedia("(prefers-reduced-motion: no-preference)");
-  const stops = cards.map(() => document.createElement("span"));
-  let step = 1;
-  let inset = 0;
-  let current = -1;
-  let scheduled = false;
-
-  function paint() {
-    scheduled = false;
-    if (!deck.hasAttribute("data-pinned")) return;
-    const progress = Math.max(0, Math.min(cards.length - 1, (inset - deck.getBoundingClientRect().top) / step));
-    const active = Math.min(cards.length - 1, Math.floor(progress + .38));
-    cards.forEach((card, i) => {
-      // Hold each settled sheet before the next one slides over it.
-      const arrival = Math.min(1, Math.max(0, (progress - i + .77) / .69));
-      const exit = Math.min(1, Math.max(0, (progress - i - .23) / .69));
-      const reveal = i === 0 ? 1 : arrival;
-      card.style.visibility = reveal === 0 || progress >= i + 1 ? "hidden" : "visible";
-      card.style.transform = `translateY(${(1 - reveal) * 102 - exit * 2}%) scale(${1 - .035 * exit})`;
-    });
-    if (active !== current) {
-      cards.forEach((card, i) => {
-        if (i !== active && card.contains(document.activeElement)) links[active].focus({preventScroll:true});
-        card.inert = i !== active;
-        if (i === active) links[i].setAttribute("aria-current", "step");
-        else links[i].removeAttribute("aria-current");
-      });
-      current = active;
-    }
-  }
-
-  function onScroll() {
-    if (!scheduled && deck.hasAttribute("data-pinned")) {
-      scheduled = true;
-      requestAnimationFrame(paint);
-    }
-  }
-
-  function layout() {
-    const wasPinned = deck.hasAttribute("data-pinned");
-    // Measure the overlapping cards with the visitor’s actual fonts and viewport.
-    deck.toggleAttribute("data-compact", !desktop.matches);
-    deck.setAttribute("data-pinned", "");
-    inset = parseFloat(getComputedStyle(pin).top);
-    const viewportHeight = viewport.offsetHeight;
-    const availableHeight = viewportHeight - inset - 12;
-    if (motion.matches && desktop.matches && pin.offsetHeight > availableHeight) {
-      deck.setAttribute("data-compact", "");
-      inset = parseFloat(getComputedStyle(pin).top);
-    }
-    const fits = pin.offsetHeight + inset + 12 <= viewportHeight;
-    if (!motion.matches || !fits || cards.length < 2) {
-      deck.removeAttribute("data-pinned");
-      deck.removeAttribute("data-compact");
-      cards.forEach((card, i) => {
-        stops[i].remove();
-        card.id = card.dataset.study!;
-        card.inert = false;
-        card.removeAttribute("style");
-        links[i].removeAttribute("aria-current");
-      });
-      current = -1;
-      return;
-    }
-    step = desktop.matches
-      ? Math.round(Math.min(520, Math.max(300, innerHeight * .56)))
-      : Math.round(Math.min(560, Math.max(320, deck.clientWidth * 1.2)));
-    deck.style.setProperty("--travel", (cards.length - 1) * step + "px");
-    cards.forEach((card, i) => {
-      if (!wasPinned) card.removeAttribute("id");
-      const stop = stops[i];
-      stop.className = "deck-stop";
-      stop.id = card.dataset.study!;
-      stop.style.top = i * step + "px";
-      if (!stop.isConnected) deck.append(stop);
-    });
-    if (!wasPinned && location.hash) stops.find(stop => "#" + stop.id === location.hash)?.scrollIntoView();
-    paint();
-  }
-  const viewport = document.createElement("span");
-  viewport.className = "deck-viewport";
-  viewport.setAttribute("aria-hidden", "true");
-  deck.append(viewport);
-
-  // The small viewport stays constant as mobile browser chrome slides in and out.
-  // Refit only when the usable layout actually changes.
-  let dimensions = "";
-  function refit() {
-    const next = [deck.clientWidth, viewport.offsetHeight, getComputedStyle(deck).getPropertyValue("--home-nav-height")].join("/");
-    if (next === dimensions) return;
-    dimensions = next;
-    layout();
-  }
-  const observer = new ResizeObserver(refit);
-  observer.observe(viewport);
-  const header = document.querySelector("[data-home-nav]");
-  if (header) observer.observe(header);
-  refit();
-  document.fonts.ready.then(layout);
-  motion.addEventListener("change", layout);
-  window.addEventListener("resize", refit);
-  window.addEventListener("pageshow", onScroll);
-  window.addEventListener("scroll", onScroll, {passive:true});
+  const slider = document.querySelector<HTMLInputElement>(".comparison input");
+  slider?.addEventListener("input", () => {
+    slider.closest<HTMLElement>(".comparison")?.style.setProperty("--split", slider.value + "%");
+  });
 </script>
+<style>
+  section, article{scroll-margin-top:calc(var(--home-nav-height,4rem) + 1rem)}
+  .founders,.services{padding-block:clamp(2.8rem,6vw,5.5rem)}
+  h2{font:620 clamp(2.25rem,4.7vw,4rem)/1.04 var(--display);letter-spacing:-.04em;text-wrap:balance;margin-bottom:clamp(1.5rem,3vw,2.5rem)}
+  .launch{display:grid;grid-template-columns:1fr 1fr;overflow:hidden;border-radius:1rem}
+  .launch+.launch{margin-top:1.25rem}
+  .story{padding:clamp(1.5rem,4vw,3.7rem);align-self:center}
+  .launch h3{font:650 clamp(1.4rem,2.6vw,2.2rem)/1 var(--display);letter-spacing:-.04em}
+  .result{font:550 clamp(1.2rem,2vw,1.55rem)/1.15 var(--display);margin:1.3rem 0 .9rem}
+  .result strong{display:block;font-size:clamp(3.65rem,7.8vw,6rem);font-weight:650;letter-spacing:-.04em;font-variant-numeric:lining-nums;line-height:1.02}
+  .story>p:not(.result){line-height:1.55;max-width:42ch}
+  a{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;font-weight:650;text-decoration:underline;text-underline-offset:.24em}
+  .story a{margin-top:.65rem}
+  .piko{color:white;background:#243fb1}
+  .piko :focus-visible{outline:3px solid white;outline-offset:3px}
+  .recording{display:grid;place-items:center;background:#182a76;padding:clamp(1rem,2.8vw,2.5rem)}
+  video{width:100%;max-height:23rem;border-radius:.6rem;background:#101010;box-shadow:0 12px 24px -14px #0c163d}
+  .lootmart{color:#302719;background:#faf0d9}
+  .delivery{position:relative;min-height:19rem;isolation:isolate;overflow:hidden;background:#efac2d}
+  .delivery>img{position:absolute;inset:0;height:100%;width:100%;object-fit:cover;object-position:center}
+  .slip{position:absolute;left:8%;top:50%;transform:translateY(-50%) rotate(-4deg);padding:1.1rem 1.35rem 1.6rem;background:#fffaf0;box-shadow:0 .6rem 1.3rem -.85rem #523412}
+  .slip:after{content:"";position:absolute;inset:auto 0 -6px;height:7px;background:linear-gradient(135deg,#fffaf0 5px,transparent 0) 0 0/12px 7px repeat-x}
+  .slip p{font:650 1.15rem var(--display);border-bottom:1px dashed #ad9e86;padding-bottom:.55rem}
+  .slip li{display:flex;align-items:center;gap:.55rem;font-size:.83rem;margin-top:.7rem}
+  .slip :global(svg){width:16px;height:16px}
+  .services{padding-top:0}
+  .examples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.15rem,2.5vw,2rem)}
+  .examples h3{font:620 clamp(1.4rem,2.3vw,2rem)/1.13 var(--display);letter-spacing:-.035em;margin:1rem 0 .55rem}
+  .examples article>p{color:var(--site-muted-foreground);line-height:1.55}
+  .examples a{color:var(--site-primary);margin-top:.35rem}
+  .sample{height:clamp(11rem,16vw,14rem);border-radius:.75rem;overflow:hidden}
+  .budget,.comparison{display:grid;grid-template-rows:minmax(0,1fr) auto}
+  .budget{background:#e0e8ff;padding:.85rem .85rem 0}
+  .shoe-pair{display:flex;gap:.5rem;min-height:0}
+  .shoe-pair figure{min-width:0;flex:1;display:grid;grid-template-rows:minmax(0,1fr) auto;background:white;border-radius:.4rem;overflow:hidden}
+  figure img{width:100%;height:100%;object-fit:cover}
+  figcaption{font-size:.75rem;line-height:1.35;font-weight:600}
+  .shoe-pair figcaption{padding:.35rem}.shoe-pair b{display:block}
+  label{display:flex;align-items:center;gap:.4rem;min-height:44px;font-size:.8rem;font-weight:600;cursor:pointer}
+  input{accent-color:var(--site-primary)}
+  .budget:has(input:checked) .over{visibility:hidden}
+  .retrieval{display:flex;align-items:center;justify-content:center;gap:.45rem;padding:.85rem;background:#dceee5}
+  .retrieval figure{width:42%;text-align:center}
+  .retrieval img{aspect-ratio:1;object-fit:cover;border-radius:.4rem}
+  .retrieval figcaption{margin-top:.45rem}
+  .comparison{background:#212b40;color:white;--split:50%}
+  .frames{position:relative;min-height:0;overflow:hidden}
+  .frames img{position:absolute;width:100%;height:100%;object-fit:cover;object-position:50% 48%}
+  .frames .original{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+  .divider{position:absolute;inset:0 auto 0 var(--split);width:2px;background:white}
+  .comparison label{justify-content:center;padding-inline:.75rem}.comparison input{min-width:0;flex:1;accent-color:#b9caff}
+  @media(max-width:740px){
+    .launch,.examples{grid-template-columns:1fr}
+    .story{padding:1.5rem}.recording{padding:1rem 1.5rem}.delivery{min-height:14rem}
+    video{max-height:17rem}.examples{gap:2rem}.sample{height:13rem}
+  }
+</style>
