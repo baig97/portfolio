@@ -73,15 +73,15 @@ const graph = {
         <a class="wordmark" href="/" aria-label={name + ", home"}>{isHome && <Image src={portrait} alt="" widths={[40,80]} sizes="32px" />}<span class="brand-full">Abdullah Baig</span><span class="brand-short">AB</span><span>.</span></a>
         <nav aria-label="Main navigation">
           <a href="/work/" aria-current={onWork ? (Astro.url.pathname === "/work/" ? "page" : "true") : undefined}>Work</a>
-          <a href="/#services">Services</a>
           <a href="/#experience">Experience</a>
+          <a href="/#services">Services</a>
           <a href="#contact">Contact</a>
         </nav>
       </div>
     </header>
     <main id="main" tabindex="-1">
       <slot />
-      <Conversation defaultSubject={inquiry?.subject ?? project?.contactSubject} heading={isHome ? "What are you working on?" : inquiry?.heading ?? project?.invitation} note={isHome ? "Tell me what you want to build, where you’re stuck, or which engineering role you’re hiring for." : inquiry?.note ?? project?.conversation} />
+      <Conversation defaultSubject={inquiry?.subject ?? project?.contactSubject} heading={isHome ? "What are you working on?" : inquiry?.heading ?? project?.invitation} note={isHome ? "Tell me what you’re building and where you need help. A few sentences or a link to your product is enough." : inquiry?.note ?? project?.conversation} />
       <slot name="after-contact" />
     </main>
     <footer class="site-footer">

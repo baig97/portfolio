@@ -7,12 +7,11 @@ import Waves from "@/components/react-bits/Waves";
 import portrait from "@/assets/abdullah-portrait.jpg";
 import EngineeringExperience from "@/components/EngineeringExperience.astro";
 import ProjectStage from "@/components/ProjectStage.astro";
-import ProjectExamples from "@/components/ProjectExamples.astro";
 import "@/styles/home.css";
 
 const ending = "and systems that make them work.";
 ---
-<Layout description="I’m Abdullah Baig, a product engineer and founder of Piko and LootMart. Explore my work in applied AI, system design and full-stack product development.">
+<Layout description="I’m Abdullah Baig, a product engineer and founder of Piko and LootMart. See my work in applied AI, system design and full-stack product development.">
   <section class="opening" aria-labelledby="intro">
     <div class="search-field" aria-hidden="true">
       <Waves client:media="(prefers-reduced-motion: no-preference)" lineColor="#6788bc" accentColor="#2348cb"
@@ -22,8 +21,7 @@ const ending = "and systems that make them work.";
     <div class="shell masthead">
       <div class="introduction">
         <div class="signature">
-          <Image src={portrait} alt="" widths={[96,192,256]} sizes="(max-width: 759px) 64px, 84px" loading="eager" />
-          <div><strong>Abdullah Baig</strong><span>Product engineer &amp; founder</span></div>
+          <div><strong>Abdullah Baig</strong><span>Full-stack engineer &amp; founder</span></div>
         </div>
         <h1 id="intro">I build AI apps <span class="headline-ending">
           <span class="headline-copy">{ending}</span>
@@ -31,15 +29,18 @@ const ending = "and systems that make them work.";
             client:media="(prefers-reduced-motion: no-preference)" as="span"
             text={ending} typingSpeed={38} loop={false} showCursor={false} /></span>
         </span></h1>
-        <p>I founded Piko, a shopping assistant, and LootMart, a local delivery marketplace. My work spans applied AI, system design and full-stack product engineering.</p>
+        <p>I founded Piko to help shoppers compare products across stores. At LootMart, I built the system that takes an order from checkout to a rider’s phone.</p>
         <div class="masthead-links">
-          <a href="#selected-work">Explore my work <ArrowDown size={16} aria-hidden="true"/></a>
+          <a href="#selected-work">See my work <ArrowDown size={16} aria-hidden="true"/></a>
           <a href="#contact">Discuss a project <ArrowUpRight size={16} aria-hidden="true"/></a>
         </div>
       </div>
-      <ProjectExamples />
+      <div class="portrait">
+        <Image src={portrait} alt="" widths={[96,192,480,720,960]} sizes="(max-width: 830px) 80px, (max-width: 1200px) 36vw, 416px" loading="eager" fetchpriority="high" />
+      </div>
     </div>
   </section>
-  <ProjectStage />
-  <EngineeringExperience />
+  <ProjectStage>
+    <EngineeringExperience />
+  </ProjectStage>
 </Layout>

@@ -13,7 +13,7 @@ const accessKey = import.meta.env.PUBLIC_WEB3FORMS_ACCESS_KEY?.trim();
       <form data-contact-form method="post" data-access-key={accessKey} data-page={Astro.url.pathname}>
         <label for="contact-email">Email (required)</label>
         <input id="contact-email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required maxlength="254" />
-        <div class="subject-row" data-generic={defaultSubject === "Project inquiry" || undefined}>
+        <div class="subject-row">
           <div class="subject-content">
             <label for="contact-subject">Subject</label>
             <input id="contact-subject" name="subject" type="text" value={defaultSubject} maxlength="150" />
@@ -37,6 +37,7 @@ const accessKey = import.meta.env.PUBLIC_WEB3FORMS_ACCESS_KEY?.trim();
 .conversation {overflow:clip; background:var(--site-video-background);color:var(--site-surface);}
 .conversation-inner {display:flex;align-items:center;gap:clamp(1.2rem,5vw,4.5rem);padding-block:clamp(3rem,7vw,6rem);}
 .conversation-face {position:relative;flex:none;isolation:isolate;}
+.conversation-face::before {content:"";position:absolute;inset:0;background:#a7bbff;border-radius:1.25rem 1.25rem 1.25rem .12rem;transform:rotate(-9deg) translate(-5px,5px);z-index:-1;}
 .conversation-face img {width:clamp(4.5rem,10vw,8rem);aspect-ratio:1;object-fit:cover;object-position:50% 35%;border:3px solid var(--site-surface);border-radius:1.25rem 1.25rem 1.25rem .12rem;}
 h2 {font:650 clamp(2rem,4.6vw,4rem)/1.04 var(--display);letter-spacing:-.04em;text-wrap:balance;}
 p {max-width:54ch;margin:.8rem 0 1.4rem;color:var(--site-muted);line-height:1.6;}
@@ -46,14 +47,14 @@ label {display:block;padding-top:.65rem;font-size:.825rem;font-weight:600;}
 [role=status],noscript {font-size:.88rem;color:var(--site-muted-foreground);}
 input::placeholder,textarea::placeholder {color:var(--site-muted-foreground);opacity:1;}
 input,textarea {font:inherit;display:block;width:100%;min-height:44px;color:inherit;background:transparent;border-bottom:1px solid var(--site-input-border);padding:.55rem .15rem;}
-.subject-row[data-generic] {
+.subject-row {
   display:grid;
   grid-template-rows:0fr;
   opacity:0;
   visibility:hidden;
   transition:grid-template-rows .22s ease, opacity .18s ease, visibility 0s linear .22s;
 }
-form:focus-within .subject-row, form[data-custom-subject] .subject-row, form[data-submitting] .subject-row {
+form:focus-within .subject-row, form[data-custom-subject] .subject-row, form[data-submitting] .subject-row, form[data-retry] .subject-row {
   grid-template-rows:1fr;
   opacity:1;
   visibility:visible;
@@ -78,22 +79,31 @@ a:hover {text-decoration:underline;} a:focus-visible {outline-color:var(--site-s
   .conversation-copy {display:contents;}
   .conversation-face {grid-area:1/1;}
   .conversation-face img {width:3rem;border-width:2px;}
-  .conversation-face img {border-radius:.75rem .75rem .75rem .12rem;}
+  .conversation-face img,.conversation-face::before {border-radius:.75rem .75rem .75rem .12rem;}
   h2 {grid-area:1/2;font-size:clamp(1.6rem,6.8vw,2.3rem);}
   p,form,.conversation-actions {grid-column:1/-1;}
   p {margin:.2rem 0;}.conversation-actions {margin:0;}
 }
+@supports (animation-timeline:view()) {@media(prefers-reduced-motion:no-preference){.conversation-face::before{animation:arrive linear both;animation-timeline:view();animation-range:entry 0% entry 100%;}@keyframes arrive{from{transform:rotate(0) translate(0);}to{transform:rotate(-9deg) translate(-5px,5px);}}}}
 </style>
 
 <script>
   const form = document.querySelector<HTMLFormElement>("[data-contact-form]")!;
   const email = form.querySelector<HTMLInputElement>("[name=email]")!;
   const subject = form.querySelector<HTMLInputElement>("[name=subject]")!;
-  // Preserve a subject the visitor has edited when they try another example.
+  // Keep edited subjects open and restore a blank subject on blur.
   let edited = false;
-  const updateSubject = () => form.toggleAttribute("data-custom-subject", subject.value !== subject.defaultValue);
+  const updateSubject = () => form.toggleAttribute("data-custom-subject", !!subject.value.trim() && subject.value !== subject.defaultValue);
   subject.addEventListener("input", () => {
     edited = !!subject.value.trim();
+    updateSubject();
+  });
+  subject.addEventListener("blur", () => {
+    if (!subject.value.trim()) subject.value = subject.defaultValue;
+    updateSubject();
+  });
+  window.addEventListener("pageshow", () => {
+    edited = subject.value !== subject.defaultValue;
     updateSubject();
   });
   document.querySelectorAll<HTMLAnchorElement>("a[data-subject]").forEach(link => {
@@ -138,11 +148,13 @@ a:hover {text-decoration:underline;} a:focus-visible {outline-color:var(--site-s
       });
       const result = await response.json();
       if (!response.ok || result?.success !== true) throw new Error("Delivery failed");
+      form.removeAttribute("data-retry");
       form.reset();
       updateSubject();
       edited = false;
       status.textContent = "Thanks for writing. Your message was sent.";
     } catch {
+      form.setAttribute("data-retry", "");
       status.textContent = "Delivery couldn’t be confirmed. Your message is still here. Try again or reach me below.";
     } finally {
       form.removeAttribute("data-submitting");
