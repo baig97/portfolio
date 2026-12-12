@@ -1,8 +1,8 @@
 ---
 import { Image, getImage } from "astro:assets";
-import { ArrowRight, ArrowUpRight, Store, Bike, ShoppingBag } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import piko from "@/assets/work/piko.png";
-import bag from "@/assets/selected/lootmart-delivery.webp";
+import LootMartCheckout from "./LootMartCheckout.astro";
 import cove from "@/assets/piko/cove-run.webp";
 import vista from "@/assets/piko/vista-tempo.webp";
 import query from "@/assets/selected/query.webp";
@@ -12,37 +12,39 @@ import after from "@/assets/selected/after.webp";
 const poster = await getImage({src: piko, width: 1000, format: "webp"});
 ---
 <section class="founders shell" id="selected-work" aria-label="Products I founded">
-  <div class="section-heading">
-    <h2>Products I founded</h2>
-    <a href="/work/">All case studies <ArrowUpRight size={16} aria-hidden="true" /></a>
-  </div>
-  <article class="launch piko" id="piko">
+  <h2>Products I <span class="marked">founded<svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 11Q68 -2 196 6Q110 4 46 11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></h2>
+  <article class="product piko" id="piko">
     <div class="story">
       <h3>Piko</h3>
-      <p class="result"><strong>200+</strong> users in the first two weeks.</p>
-      <p>A shopper can ask for running shoes, add a budget and compare the remaining pairs. I built the search and ranking behind that conversation.</p>
-      <a href="/work/piko/">How Piko handles follow-up questions <ArrowUpRight size={16}/></a>
+      <p class="pitch">Shop across stores in one conversation.</p>
+      <p>I built Piko to replace the dozen tabs you open when you’re shopping around. Tell the AI assistant what you want, pick your favourite stores and compare products in one chat.</p>
+      <p class="evidence">More than 200 people used Piko in its first two weeks of public beta.</p>
+      <a href="/work/piko/">How I built Piko <ArrowUpRight size={16} aria-hidden="true"/></a>
     </div>
-    <div class="recording">
-      <video controls playsinline preload="none" poster={poster.src} aria-label="Piko demo showing a shopper refining a shortlist of running shoes">
-        <source src="/media/piko-demo.mp4" type="video/mp4"/>
-      </video>
-    </div>
+    <figure class="recording">
+      <div class="film"><div class="player">
+        <video controls playsinline preload="none" poster={poster.src} aria-label="Piko demo showing a shopper refining a shortlist of running shoes">
+          <source src="/media/piko-demo.mp4" type="video/mp4"/>
+        </video>
+        <svg class="pencil" aria-hidden="true" viewBox="0 0 480 360" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+          <path d="M235 249C213 243 176 247 178 257C180 270 240 267 244 257C247 247 218 245 201 248"/>
+          <path d="M284 286Q251 284 247 264m-2 11 2-12 12 4"/>
+        </svg>
+      </div></div>
+      <figcaption>A search from first question to cart, using a sample catalog.</figcaption>
+    </figure>
   </article>
-  <article class="launch lootmart" id="lootmart">
+  <article class="product lootmart" id="lootmart">
     <div class="story">
       <h3>LootMart</h3>
-      <p class="result"><strong>~20 min</strong> from order to delivery.</p>
-      <p>I built the storefront, merchant portal and rider app. During a four-month pilot, more than 200 customers ordered from nearby shops.</p>
-      <a href="/work/lootmart/">How LootMart handles order retries <ArrowUpRight size={16}/></a>
+      <p class="pitch">Local delivery in about 20 minutes.</p>
+      <p>LootMart let people order from shops in their neighbourhood. As the solo founder, I built the storefront, the merchant portal and the app riders used to make deliveries.</p>
+      <p class="evidence">LootMart served more than 200 customers during a four-month pilot.</p>
+      <a href="/work/lootmart/">How I built LootMart <ArrowUpRight size={16} aria-hidden="true"/></a>
     </div>
-    <div class="delivery">
-      <Image src={bag} alt="A paper bag filled with groceries" widths={[320,560,800]} sizes="(max-width: 700px) 92vw, 36vw"/>
-      <div class="slip"><p>Order journey</p>
-        <ol><li><ShoppingBag/>Order placed</li><li><Store/>Packed by the shop</li><li><Bike/>Delivered by rider</li></ol>
-      </div>
-    </div>
+    <div class="checkout-art"><LootMartCheckout /></div>
   </article>
+  <a class="all-work" href="/work/">All case studies <ArrowUpRight size={16} aria-hidden="true" /></a>
 </section>
 <slot />
 <section class="services shell" id="services" aria-labelledby="services-title">
@@ -88,6 +90,8 @@ const poster = await getImage({src: piko, width: 1000, format: "webp"});
   </div>
 </section>
 <script>
+  const recording = document.querySelector<HTMLVideoElement>("#piko video");
+  recording?.addEventListener("play", () => recording.parentElement?.classList.add("played"), {once:true});
   const slider = document.querySelector<HTMLInputElement>(".comparison input");
   slider?.addEventListener("input", () => {
     slider.closest<HTMLElement>(".comparison")?.style.setProperty("--split", slider.value + "%");
@@ -97,30 +101,48 @@ const poster = await getImage({src: piko, width: 1000, format: "webp"});
   section, article{scroll-margin-top:1rem}
   .founders,.services{padding-block:clamp(2.8rem,6vw,5.5rem)}
   h2{font:620 clamp(2.25rem,4.7vw,4rem)/1.04 var(--display);letter-spacing:-.04em;text-wrap:balance;margin-bottom:clamp(1.5rem,3vw,2.5rem)}
-  .section-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem 1rem;margin-bottom:1.6rem}
-  .section-heading h2 {margin:0}
-  .section-heading a {color:var(--site-primary)}
-  .launch{display:grid;grid-template-columns:1fr 1fr;overflow:hidden;border-radius:1rem}
-  .launch+.launch{margin-top:1.25rem}
-  .story{padding:clamp(1.5rem,4vw,3.7rem);align-self:center}
-  .launch h3{font:650 clamp(1.4rem,2.6vw,2.2rem)/1 var(--display);letter-spacing:-.04em}
-  .result{font:550 clamp(1.2rem,2vw,1.55rem)/1.15 var(--display);margin:1.3rem 0 .9rem}
-  .result strong{display:block;font-size:clamp(3.65rem,7.8vw,6rem);font-weight:650;letter-spacing:-.04em;font-variant-numeric:lining-nums;line-height:1.02}
-  .story>p:not(.result){line-height:1.55;max-width:42ch}
+  .founders {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(2.5rem,5vw,4.75rem) 1rem;padding-top:clamp(1.4rem,3vw,3rem)}
+  .founders h2 {margin:0}
+  .all-work {grid-area:1/2;color:var(--site-primary)}
+  .marked {display:inline-block;position:relative}
+  .marked svg {position:absolute;top:98%;left:0;width:100%;height:.2em;color:var(--site-primary)}
+  .product {grid-column:1/-1;display:grid;grid-template-columns:minmax(0,.87fr) minmax(0,1.13fr);gap:clamp(2.5rem,6vw,6rem);align-items:center}
+  .product+.product {margin-top:clamp(1rem,2vw,2rem)}
+  .story h3 {font:650 clamp(1.25rem,1.75vw,1.55rem)/1.2 var(--display);letter-spacing:-.03em;color:var(--site-primary)}
+  .story p {max-width:46ch;line-height:1.56;font-size:clamp(1rem,1.32vw,1.125rem);margin-top:1rem}
+  .story .pitch {font:650 clamp(2.05rem,3.1vw,2.85rem)/1.08 var(--display);letter-spacing:-.04em;text-wrap:balance;margin:.65rem 0 1.1rem}
+  .story .evidence {font-size:1rem;color:var(--site-muted-foreground)}
+  .film,.checkout-art {position:relative;isolation:isolate}
+  .film::before,.checkout-art::before {content:"";position:absolute;inset:0;border-radius:1.1rem 1.1rem 1.1rem .16rem;background:var(--site-primary);z-index:-1;transform:rotate(2.6deg)}
+  .checkout-art::before {transform:rotate(-2.6deg);background:#fddea0}
+  .checkout-art :global(.checkout-scene) {border-radius:1.1rem 1.1rem 1.1rem .16rem}
   a{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;font-weight:650;text-decoration:underline;text-underline-offset:.24em}
-  .story a{margin-top:.65rem}
-  .piko{color:white;background:#243fb1}
-  .piko :focus-visible{outline:3px solid white;outline-offset:3px}
-  .recording{display:grid;place-items:center;background:#182a76;padding:clamp(1rem,2.8vw,2.5rem)}
-  video{width:100%;max-height:23rem;border-radius:.6rem;background:#101010;box-shadow:0 12px 24px -14px #0c163d}
-  .lootmart{color:#302719;background:#faf0d9}
-  .delivery{position:relative;min-height:19rem;isolation:isolate;overflow:hidden;background:#efac2d}
-  .delivery>img{position:absolute;inset:0;height:100%;width:100%;object-fit:cover;object-position:center}
-  .slip{position:absolute;left:8%;top:50%;transform:translateY(-50%) rotate(-4deg);padding:1.1rem 1.35rem 1.6rem;background:#fffaf0;box-shadow:0 .6rem 1.3rem -.85rem #523412}
-  .slip:after{content:"";position:absolute;inset:auto 0 -6px;height:7px;background:linear-gradient(135deg,#fffaf0 5px,transparent 0) 0 0/12px 7px repeat-x}
-  .slip p{font:650 1.15rem var(--display);border-bottom:1px dashed #ad9e86;padding-bottom:.55rem}
-  .slip li{display:flex;align-items:center;gap:.55rem;font-size:.83rem;margin-top:.7rem}
-  .slip :global(svg){width:16px;height:16px}
+  .story a{margin-top:.5rem;color:var(--site-primary)}
+  .story a :global(svg){flex:none}
+  .player {position:relative;background:#101010;border-radius:1.1rem 1.1rem 1.1rem .16rem;overflow:hidden}
+  .player:focus-within {outline:3px solid var(--site-primary);outline-offset:4px}
+  video {width:100%;aspect-ratio:4/3;display:block;object-fit:contain}
+  .pencil {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;color:#ffc756}
+  .played .pencil {display:none}
+  .recording figcaption {margin-top:1.45rem;line-height:1.5;font-size:.86rem;color:var(--site-muted-foreground);font-weight:450}
+  .lootmart {grid-template-columns:minmax(0,1.13fr) minmax(0,.87fr)}
+  .lootmart .story {grid-column:2;grid-row:1}
+  .checkout-art{grid-area:1/1}
+  @media(max-width:900px){
+    .founders,.services {max-width:39rem}
+    .product {grid-template-columns:minmax(0,1fr);gap:1.5rem}
+    .product .story,.checkout-art{grid-area:auto}
+    .story p{max-width:60ch}
+    .story .pitch{max-width:18ch}
+  }
+  @media(max-width:700px){
+    .founders {grid-template-columns:minmax(0,1fr);gap:2.25rem}
+    .all-work {grid-area:auto;justify-self:start}
+    .product+.product {margin-top:.55rem}
+    .founders h2 {font-size:clamp(1.83rem,8.7vw,2.8rem)}
+    .story .pitch {font-size:clamp(1.78rem,7.3vw,2.15rem)}
+    .recording figcaption {margin-top:1rem}
+  }
   .build {border-top:1px solid var(--site-border);margin-top:2.4rem;padding-top:2rem;}
   .build h3 {font:650 clamp(1.5rem,3vw,2.25rem)/1.15 var(--display);letter-spacing:-.03em;text-wrap:balance}
   .build p {max-width:66ch;line-height:1.6;margin-block:.75rem .35rem;color:var(--site-muted-foreground)}
@@ -145,6 +167,12 @@ const poster = await getImage({src: piko, width: 1000, format: "webp"});
   .retrieval{display:flex;align-items:center;justify-content:center;gap:.45rem;padding:.85rem;background:#dceee5}
   .retrieval figure{width:42%;text-align:center}
   .retrieval img{aspect-ratio:1;object-fit:cover;border-radius:.4rem}
+  @media(prefers-reduced-motion:no-preference){
+    .retrieval figure:last-child img{transition:transform .28s ease-out}
+    #visual-product-search:is(:hover,:focus-within) .retrieval figure:last-child img{transform:translateY(-4px)}
+    a :global(svg){transition:transform .18s ease-out}
+    a:is(:hover,:focus-visible) :global(svg){transform:translate(2px,-2px)}
+  }
   .retrieval figcaption{margin-top:.45rem}
   .comparison{background:#212b40;color:white;--split:50%}
   .frames{position:relative;min-height:0;overflow:hidden}
@@ -153,8 +181,7 @@ const poster = await getImage({src: piko, width: 1000, format: "webp"});
   .divider{position:absolute;inset:0 auto 0 var(--split);width:2px;background:white}
   .comparison label{justify-content:center;padding-inline:.75rem}.comparison input{min-width:0;flex:1;accent-color:#b9caff}
   @media(max-width:740px){
-    .launch,.examples{grid-template-columns:1fr}
-    .story{padding:1.5rem}.recording{padding:1rem 1.5rem}.delivery{min-height:14rem}
-    video{max-height:17rem}.examples{gap:2rem}.sample{height:13rem}
+    .examples{grid-template-columns:1fr}
+    .examples{gap:2rem}.sample{height:13rem}
   }
 </style>

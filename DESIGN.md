@@ -13,16 +13,18 @@ colors:
 
 ## Overview
 
-The chalk masthead pairs Abdullah’s introduction with the live Piko demo. Visual Product Search presents the handheld photo and its catalog match within selected work. The conversation sits on cobalt and the sample products on periwinkle. In selected work, the real project imagery supplies each scene’s color.
+The chalk masthead pairs Abdullah’s introduction with his portrait. The blue backing settles as the headline finishes typing. Project colors belong to their scenes. Piko uses cobalt and LootMart uses warm gold around a checkout screen.
 
 ## Typography
 
-Use Avenir Next for headings and Geist for body text, with Geist as the display fallback. Keep large type closely spaced and paragraphs within a comfortable reading measure.
+Use Avenir Next for headings and Geist for body text, with Geist as the display fallback. Use the shared display stack for product pitches too. Keep large type closely spaced and paragraphs within a comfortable reading measure.
 
 ## Layout
 
-Center pages within 70rem and case studies within 43rem. Project listings pair artwork with role and summary. The homepage collapses the conversation and products into reading order on small screens.
+Center pages within 70rem and case studies within 43rem. Project listings pair artwork with role and summary. On phones the portrait sits beside the name and project media follows the project summary.
 
 ## Components
 
-The selected-work selector uses native anchors. Enhance the sequence with a pinned frame only when its contents fit and the visitor permits motion. Use cobalt for selected and focused controls and keep captions close to their media.
+Keep the header clear of the opening view. Fade the waves into the page background at every width. Use the angled backing from the portrait behind the product media, with the controls level. Use native links for work, experience, services and contact. The shared LootMart demo shows the same basket through checkout, interrupted confirmation and retry. Keep its action in place and preserve the explanation without scripting.
+
+Motion follows an action. Lead with what each product does for customers. Keep launch and pilot numbers in context. Use the demos to illustrate specific engineering decisions. The engineering section pairs each decision with a diagram. Only the collision example moves, in direct response to the slider. Video plays on request, and the contact check appears only after a confirmed submission. Honor reduced motion and preserve the browser’s native scrolling and history.

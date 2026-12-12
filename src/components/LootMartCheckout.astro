@@ -1,0 +1,147 @@
+---
+import { Image } from "astro:assets";
+import { ArrowRight, Bike, Banknote, WifiOff, RotateCcw, Check, ShoppingBasket } from "lucide-react";
+import groceries from "@/assets/selected/lootmart-delivery.webp";
+import bag from "@/assets/selected/grocery-bag.webp";
+---
+<div class="checkout-scene" data-checkout data-step="review" role="group" aria-label="LootMart checkout simulation">
+  <Image class="groceries" src={groceries} alt="" widths={[640,960,1280]} sizes="(max-width:900px) 100vw, 640px" />
+  <div class="screen">
+    <div class="brand"><ShoppingBasket size={21} aria-hidden="true" /> LootMart <small>Checkout demo</small></div>
+    <div class="basket">
+      <Image src={bag} width={146} alt="" />
+      <div><strong>Fresh groceries</strong><span>Milk, tomatoes, herbs</span></div>
+      <b>Rs 850</b>
+    </div>
+    <div class="fulfillment">
+      <div class="methods">
+    <div class="method"><Bike size={18} aria-hidden="true"/> Home delivery <span>Free</span></div>
+    <div class="method"><Banknote size={18} aria-hidden="true"/> Cash on delivery <strong>Rs 850</strong></div>
+      </div>
+      <div class="tracking" aria-label="Order progress">
+        <span><Check size={16} aria-hidden="true"/>Placed</span>
+        <span aria-current="step"><ShoppingBasket size={16} aria-hidden="true"/>Packing</span>
+        <span><Bike size={16} aria-hidden="true"/>On the way</span>
+      </div>
+    </div>
+    <div class="states" role="status" aria-live="polite" aria-atomic="true">
+      <div class="panel review">
+        <strong>What if the signal drops?</strong>
+        <p>Place a sample order. We’ll interrupt the connection just before the confirmation arrives.</p>
+      </div>
+      <div class="panel lost">
+        <strong><WifiOff size={18} aria-hidden="true"/> Connection lost</strong>
+        <p>Your basket is still here. Try again to find out whether your order went through.</p>
+      </div>
+      <div class="panel confirmed">
+        <strong><Check size={19} aria-hidden="true"/> <span>Order #<span data-id>047</span> confirmed</span></strong>
+        <p>The first tap saved your order. The second found it. The shop sees <b data-count></b> order to pack.</p>
+      </div>
+    </div>
+    <button type="button" hidden>
+      <span>Place demo order</span>
+      <ArrowRight size={18} aria-hidden="true"/><RotateCcw size={17} aria-hidden="true"/>
+    </button>
+    <noscript>LootMart reused the saved order on retry, so the shop received one order.</noscript>
+  </div>
+</div>
+<script>
+  for (const scene of document.querySelectorAll<HTMLElement>("[data-checkout]")) {
+    const button = scene.querySelector("button")!;
+    const label = button.querySelector("span")!;
+    const count = scene.querySelector<HTMLElement>("[data-count]")!;
+    // A local stand-in for the saved checkout. Losing the response leaves the order intact.
+    const orders = new Map<string, string>();
+    const basketKey = "sample-basket";
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      if (button.getAttribute("aria-disabled") === "true") return;
+      if (scene.dataset.step === "confirmed") {
+        orders.clear();
+        scene.dataset.step = "review";
+        label.textContent = "Place demo order";
+        return;
+      }
+      const existing = orders.get(basketKey);
+      button.setAttribute("aria-disabled","true");
+      label.textContent = existing ? "Checking your order…" : "Placing order…";
+      // Simulate the round trip without sending payment or order data.
+      window.setTimeout(() => {
+        if (!existing) {
+          orders.set(basketKey, "047");
+          scene.dataset.step = "lost";
+          label.textContent = "Retry checkout";
+        } else {
+          scene.querySelector<HTMLElement>("[data-id]")!.textContent = existing;
+          count.textContent = String(orders.size);
+          scene.dataset.step = "confirmed";
+          label.textContent = "Start over";
+        }
+        button.removeAttribute("aria-disabled");
+      }, 650);
+    });
+  }
+</script>
+<style>
+  .checkout-scene {display:grid;place-items:center;container-type:inline-size;padding:clamp(.8rem,3vw,2.2rem);background:#f7bc48;color:var(--site-foreground);border-radius:1rem}
+  .checkout-scene {position:relative;isolation:isolate;overflow:hidden}
+  .groceries {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center;z-index:-1}
+  @container (min-width: 30rem) {
+    .screen {justify-self:start;max-width:62%}
+  }
+  @container (max-width: 29.999rem) {
+    .groceries {display:none}
+  }
+  .screen {width:min(100%,24rem);padding:1.3rem;background:var(--site-surface);border-radius:1.2rem;box-shadow:0 16px 30px -18px #70410f73;line-height:1.4;font-size:.93rem}
+  .brand,.basket,.method,.panel strong,button:not([hidden]) {display:flex;align-items:center;gap:.55rem}
+  .brand {font:700 1.25rem/1.3 var(--display);letter-spacing:-.035em}
+  small,.basket span,.panel p {color:var(--site-muted-foreground);font-size:.875rem;letter-spacing:normal}
+  small,.method :last-child,.basket b {margin-left:auto;white-space:nowrap}
+  small {font-weight:500;font-family:var(--font-sans)}
+  .basket {margin:1rem 0 .7rem;padding-block:.9rem;border-block:1px solid var(--site-border)}
+  .basket img {width:3.6rem;height:3.8rem;border-radius:.65rem;object-fit:cover}
+  .basket span {display:block;margin-top:.14rem}
+  .method {padding-block:.24rem;font-size:.89rem}
+  .method :global(svg),.brand :global(svg){color:var(--site-primary);flex:none}
+  .fulfillment {display:grid;align-items:center}
+  .methods,.tracking {grid-area:1/1}
+  .tracking {display:flex;position:relative;justify-content:space-between;isolation:isolate;visibility:hidden}
+  .tracking span {display:grid;justify-items:center;gap:.24rem;font-size:.76rem;font-weight:600;color:var(--site-primary)}
+  .tracking span:last-child {color:var(--site-muted-foreground)}
+  .tracking :global(svg) {width:29px;height:29px;padding:5px;border-radius:50%;color:white;background:var(--site-primary)}
+  .tracking span:last-child :global(svg) {background:var(--site-background);color:inherit}
+  .tracking::before,.tracking::after {content:"";position:absolute;top:14px;left:9%;right:13%;height:2px;background:var(--site-border);z-index:-1}
+  .tracking::after {right:52%;background:var(--site-primary);transform-origin:left}
+  [data-step=confirmed] .tracking {visibility:visible}
+  [data-step=confirmed] .methods {visibility:hidden}
+  .states {display:grid;margin-block:.95rem}
+  .panel {grid-area:1/1;visibility:hidden;border-radius:.7rem;padding:.85rem;background:var(--site-background)}
+  .panel p {line-height:1.45;margin:.3rem 0 0}
+  .lost {background:#fff1d3;color:#763607}
+  .confirmed {background:#e3f2ec;color:#19463d}
+  [data-step=review] .review,[data-step=lost] .lost,[data-step=confirmed] .confirmed {visibility:visible}
+  button {width:100%;justify-content:center;border-radius:.65rem;min-height:48px;cursor:pointer;font-weight:650;color:white;background:var(--site-primary)}
+  button:hover {background:var(--site-foreground)}
+  button[aria-disabled] {cursor:wait;background:var(--site-foreground)}
+  button[aria-disabled] :global(svg) {display:none}
+  button:active {transform:scale(.98)}
+  [data-step=confirmed] button {background:var(--site-muted);color:var(--site-foreground)}
+  [data-step=review] button :global(svg:last-child),[data-step]:not([data-step=review]) button :global(svg:first-of-type){display:none}
+  @container(max-width:330px) {
+    .screen {padding:.85rem;font-size:.875rem}
+    .basket {flex-wrap:wrap}
+    .basket img {width:2.6rem;height:3rem}
+    .method,small,.basket span {font-size:.8rem}
+    .basket b {display:none}
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    [data-step=confirmed] .tracking::after {animation:handoff .55s ease-out}
+    [data-step=confirmed] .tracking span:nth-child(2) :global(svg) {animation:arrive .25s .36s both}
+    @keyframes handoff {from{transform:scaleX(0)}}
+    button {transition:transform .14s,background .2s}
+    [data-step=lost] .lost,[data-step=confirmed] .confirmed {animation:arrive .32s ease-out}
+    [data-step=confirmed] .confirmed :global(path) {stroke-dasharray:28;animation:tick .5s ease-out}
+    @keyframes arrive {from{opacity:0;transform:translateY(6px)}}
+    @keyframes tick {from{stroke-dashoffset:28}}
+  }
+</style>

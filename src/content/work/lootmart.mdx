@@ -6,7 +6,7 @@ topic: LootMart, a local delivery marketplace
 status: Four-month pilot
 seoTitle: "LootMart | Building a Multi-Store Delivery Marketplace"
 description: "How I built a storefront, merchant portal and rider app for a pilot serving 200+ customers, and kept retries from creating duplicate orders."
-summary: "During a four-month pilot, LootMart served more than 200 customers with deliveries in roughly 20 minutes. I built the storefront, merchant portal, rider app and backend."
+summary: "LootMart let customers order from nearby shops for home delivery. I built the storefront, merchant portal and rider app. In a four-month pilot, we served over 200 customers and delivered orders in about 20 minutes."
 tags: ["Next.js", "Expo", "Supabase PostgreSQL"]
 invitation: "Where does an order get stuck?"
 contactSubject: "Order fulfillment and system design"
@@ -22,6 +22,7 @@ cover: ../../assets/work/lootmart.png
 alt: LootMart quick commerce marketplace logo beside a grocery bag
 ---
 
+import LootMartCheckout from "@/components/LootMartCheckout.astro";
 import Prose from "@/components/case-study/Prose.astro";
 import Figure from "@/components/case-study/Figure.astro";
 import cover from "@/assets/work/lootmart.png";
@@ -39,6 +40,12 @@ I built the storefront and merchant portal in Next.js and the rider app in Expo.
 <h2 id="retries">What if the order saves but the request times out?</h2>
 
 A timeout tells the shopper that the app didn’t get an answer. The database may already have the order. If a second tap creates another one, a shop could pack the same basket twice.
+
+</Prose>
+
+<LootMartCheckout />
+
+<Prose>
 
 I made order placement idempotent. Retrying the same request could pick up the existing order and resume the unfinished work. The order and the steps to fulfill it had separate lifecycles.
 

@@ -17,7 +17,7 @@ const { title, topic, slug, summary, status, cover, alt } = project.data;
       <Image src={cover} alt={alt} widths={[480, 800, 1000]} sizes="(min-width: 760px) 17rem, 100vw" />
     </div>
     <div class="project-card-copy">
-      <h3>{topic}</h3>
+      <h3 style={`view-transition-name:work-${slug}`}>{topic}</h3>
       <span class="index-role">{status}</span>
       <p>{summary}</p>
       <span class="case-link" id={`read-${slug}`}>Read the {title} case study <ArrowUpRight size={15} aria-hidden="true" /></span>
