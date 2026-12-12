@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import { Image, getImage } from "astro:assets";
 import { ArrowRight, ArrowUpRight, Store, Bike, ShoppingBag } from "lucide-react";
 import piko from "@/assets/work/piko.png";
 import bag from "@/assets/selected/lootmart-delivery.webp";
@@ -9,9 +9,13 @@ import query from "@/assets/selected/query.webp";
 import match from "@/assets/selected/match.webp";
 import before from "@/assets/selected/before.webp";
 import after from "@/assets/selected/after.webp";
+const poster = await getImage({src: piko, width: 1000, format: "webp"});
 ---
 <section class="founders shell" id="selected-work" aria-label="Products I founded">
-  <h2>Two products I took to market.</h2>
+  <div class="section-heading">
+    <h2>Products I founded</h2>
+    <a href="/work/">All case studies <ArrowUpRight size={16} aria-hidden="true" /></a>
+  </div>
   <article class="launch piko" id="piko">
     <div class="story">
       <h3>Piko</h3>
@@ -20,7 +24,7 @@ import after from "@/assets/selected/after.webp";
       <a href="/work/piko/">Inside Piko <ArrowUpRight size={16}/></a>
     </div>
     <div class="recording">
-      <video controls playsinline preload="none" poster={piko.src} aria-label="Piko demo showing a shopper refining a shortlist of running shoes">
+      <video controls playsinline preload="none" poster={poster.src} aria-label="Piko demo showing a shopper refining a shortlist of running shoes">
         <source src="/media/piko-demo.mp4" type="video/mp4"/>
       </video>
     </div>
@@ -41,7 +45,7 @@ import after from "@/assets/selected/after.webp";
   </article>
 </section>
 <section class="services shell" id="services" aria-labelledby="services-title">
-  <h2 id="services-title">What I can build for you.</h2>
+  <h2 id="services-title">How I can help</h2>
   <div class="examples">
     <article id="ecommerce-search">
       <div class="sample budget">
@@ -51,8 +55,8 @@ import after from "@/assets/selected/after.webp";
         </div>
         <label><input type="checkbox"/> Only show pairs under $100</label>
       </div>
-      <h3>Ecommerce search engineering</h3><p>Turn a shopper’s own words into a shortlist they can narrow by price, size, or category.</p>
-      <a href="/ecommerce-search-engineering/">Explore catalog search <ArrowUpRight size={16}/></a>
+      <h3>Ecommerce search</h3><p>I trace missing products and irrelevant results back to the catalog, the filters or the ranking.</p>
+      <a href="/ecommerce-search-engineering/">Explore search consulting <ArrowUpRight size={16}/></a>
     </article>
     <article id="visual-product-search">
       <div class="sample retrieval">
@@ -76,6 +80,11 @@ import after from "@/assets/selected/after.webp";
       <a href="/work/ai-video-editing/">Watch the edited footage <ArrowUpRight size={16}/></a>
     </article>
   </div>
+  <div class="build">
+    <h3>Need a system review or a full product build?</h3>
+    <p>Tell me which step keeps breaking or what the first user should be able to do. I can help trace a failure across services or build the workflow from the interface to the database.</p>
+    <a href="#contact" data-subject="System design or full-stack product development">Discuss the workflow <ArrowUpRight size={16} aria-hidden="true" /></a>
+  </div>
 </section>
 <script>
   const slider = document.querySelector<HTMLInputElement>(".comparison input");
@@ -84,9 +93,12 @@ import after from "@/assets/selected/after.webp";
   });
 </script>
 <style>
-  section, article{scroll-margin-top:calc(var(--home-nav-height,4rem) + 1rem)}
+  section, article{scroll-margin-top:1rem}
   .founders,.services{padding-block:clamp(2.8rem,6vw,5.5rem)}
   h2{font:620 clamp(2.25rem,4.7vw,4rem)/1.04 var(--display);letter-spacing:-.04em;text-wrap:balance;margin-bottom:clamp(1.5rem,3vw,2.5rem)}
+  .section-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem 1rem;margin-bottom:1.6rem}
+  .section-heading h2 {margin:0}
+  .section-heading a {color:var(--site-primary)}
   .launch{display:grid;grid-template-columns:1fr 1fr;overflow:hidden;border-radius:1rem}
   .launch+.launch{margin-top:1.25rem}
   .story{padding:clamp(1.5rem,4vw,3.7rem);align-self:center}
@@ -109,6 +121,10 @@ import after from "@/assets/selected/after.webp";
   .slip li{display:flex;align-items:center;gap:.55rem;font-size:.83rem;margin-top:.7rem}
   .slip :global(svg){width:16px;height:16px}
   .services{padding-top:0}
+  .build {border-top:1px solid var(--site-border);margin-top:2.4rem;padding-top:2rem;}
+  .build h3 {font:650 clamp(1.5rem,3vw,2.25rem)/1.15 var(--display);letter-spacing:-.03em;text-wrap:balance}
+  .build p {max-width:66ch;line-height:1.6;margin-block:.75rem .35rem;color:var(--site-muted-foreground)}
+  .build a {color:var(--site-primary)}
   .examples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.15rem,2.5vw,2rem)}
   .examples h3{font:620 clamp(1.4rem,2.3vw,2rem)/1.13 var(--display);letter-spacing:-.035em;margin:1rem 0 .55rem}
   .examples article>p{color:var(--site-muted-foreground);line-height:1.55}
@@ -123,6 +139,8 @@ import after from "@/assets/selected/after.webp";
   .shoe-pair figcaption{padding:.35rem}.shoe-pair b{display:block}
   label{display:flex;align-items:center;gap:.4rem;min-height:44px;font-size:.8rem;font-weight:600;cursor:pointer}
   input{accent-color:var(--site-primary)}
+  .comparison input {min-height:44px;touch-action:pan-y}
+  .comparison input:focus-visible {outline-color:var(--site-surface)}
   .budget:has(input:checked) .over{visibility:hidden}
   .retrieval{display:flex;align-items:center;justify-content:center;gap:.45rem;padding:.85rem;background:#dceee5}
   .retrieval figure{width:42%;text-align:center}

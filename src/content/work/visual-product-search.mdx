@@ -1,13 +1,16 @@
 ---
 title: Visual Product Search
 slug: visual-product-search
-summary: "You have a photo of a ghee tin. Somewhere in the catalog is the same tin, photographed for a listing. Can the search find it?"
-topic: Visual product search
-tags: ["Visual product search", "Image retrieval", "DINOv3"]
-invitation: "What would your customers photograph?"
-contactSubject: "What our customers search for by photo"
-conversation: "Send me a sample image and tell me what a good match would look like in your catalog."
-role: Computer vision demo
+topic: Finding a product from a phone photo
+status: Independent prototype
+seoTitle: "Visual Product Search with DINOv3 | Abdullah Baig"
+description: "See a handheld photo matched to a catalog image. I explain how DINOv3 retrieval and reranking work, and how I’d test similar packaging and different sizes."
+summary: "A shopper has a photo of a ghee tin and doesn’t know what to type. I built a visual search prototype that found the matching catalog photo despite the different background and framing."
+tags: ["DINOv3", "Image retrieval", "Reranking"]
+invitation: "What counts as a match in your catalog?"
+contactSubject: "Visual product search"
+conversation: "Share a public photo link and the listing you want it to find. Would a similar item work, or do you need the exact variant?"
+role: Computer vision engineer
 related:
   - slug: piko
     hook: "Find the right product when all you have are words."
@@ -15,30 +18,33 @@ related:
     hook: "See what happens when the product in a shot changes."
 order: 3
 cover: ../../assets/work/visual-search.png
-alt: A photo of a ghee container matched to the same item in a product image collection
+alt: A handheld photo of an Adam’s ghee tin matched to the catalog photograph
 ---
 
 import Prose from "@/components/case-study/Prose.astro";
 import Figure from "@/components/case-study/Figure.astro";
 import cover from "@/assets/work/visual-search.png";
-import Comparison from "@/components/case-study/Comparison.astro";
 
-<Comparison label="Query and retrieved match">
-
-<Figure image={cover} alt="A photo of a ghee container matched to the same item in a product image collection" caption="The query photo, candidate collection, and retrieved product match." />
-
-</Comparison>
+<Figure image={cover} alt="The shopper’s hand covers part of the yellow tin. The retrieved listing shows the same packaging against white." caption="One example from the Streamlit demo. The input is a phone photo with no typed query." />
 
 <Prose>
 
-## How do you find a product from a photo?
-
-The query here is a handheld photo. The catalog image has a different background and framing. A shopper can recognize the tin across both pictures without knowing what to type. I built this Streamlit demo to try the same search with images alone.
-
 ## Why rank the images twice?
 
-I use DINOv3 to turn each image into a numerical representation. The first pass finds visually similar candidates and narrows the collection to a shortlist. A second pass reconsiders their order against the query. In the example above, the matching catalog tin comes back to the shopper.
+I used DINOv3 to turn each photo into a numerical representation. The first pass finds catalog images that look similar to the shopper’s photo. The second pass compares the shortlisted candidates with the original query again to refine their order.
 
-[Watch the image search from upload to result](https://youtu.be/mHPFWZFggq4).
+That split helps locate a failure. If the correct tin never reaches the shortlist, changing the final ranking can’t rescue it. If the right tin comes back fifth, I’d look at what the first four candidates have in common.
+
+[Watch the search from upload to result](https://youtu.be/mHPFWZFggq4)
+
+## When does a similar product count as wrong?
+
+For a shopper looking for alternatives, another size might be useful. For a merchant replenishing the exact item, a visually identical tin with a different weight could be a mistake.
+
+Before a pilot, I’d label examples with the expected product and variant, then test partly covered labels, different pack sizes and items missing from the catalog. I’d record how often the right item came first and how often it appeared anywhere in the first five.
+
+The match above demonstrates one retrieval. Reliability across a new catalog depends on those harder cases, especially when the photo hides the only clue to the size.
+
+[Discuss photo matching as part of your store’s search](/ecommerce-search-engineering/#contact)
 
 </Prose>

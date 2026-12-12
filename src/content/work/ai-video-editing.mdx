@@ -1,13 +1,16 @@
 ---
 title: AI Video Editing
 slug: ai-video-editing
-summary: "Watch the bite. In the original shot it’s a chocolate bar. In the edit it’s a cheeseburger, and the hand still has to meet the mouth at the right moment."
-topic: AI video object replacement
+summary: "I replaced a chocolate bar with a cheeseburger and a cereal pour with a stream of wine. In both shots, the movement had to make sense with the new object."
+topic: Replacing objects in moving footage
+status: Before-and-after demo
+seoTitle: "AI Video Object Replacement | Before and After | Abdullah Baig"
+description: "Watch two AI video edits side by side with the original footage. See how I checked a bite, a changing grip and the movement of a pour."
 tags: ["AI video editing", "Video reskinning", "Object replacement"]
 invitation: "Which shot would you change?"
 contactSubject: "A shot I’d like to change"
 conversation: "Tell me what you\u2019d swap in the frame and which detail has to stay believable."
-role: AI video editing demo
+role: AI video editor
 related:
   - slug: visual-product-search
     hook: "Can search recognize a product in a different shot?"
@@ -30,7 +33,9 @@ import SplitMedia from "@/components/case-study/SplitMedia.astro";
 
 ## One bite, two versions
 
-I used Gemini Omni 1.2 Flash to replace the chocolate bar mid-bite. Watch the original and the edit together. The hand, the food, and the mouth give you three points to check at the same instant.
+I used Gemini Omni 1.2 Flash for the replacement. A burger is wider than a chocolate bar, so a convincing still frame only answers part of the question. Watch where the fingers meet the food as the hand rises. Then check the moment the food reaches the mouth.
+
+Drag the comparison across the bite to see what changed between the two frames.
 
 </Prose>
 
@@ -40,7 +45,13 @@ I used Gemini Omni 1.2 Flash to replace the chocolate bar mid-bite. Watch the or
 
 ## Why the pour needed another pass
 
-For the second edit, I turned a cereal pour into wine flowing from a bottle into a glass. The replacement also changed what the fingers had to grip and how the liquid had to fall. I refined the prompt for those two details. Follow the fingers first, then the stream.
+Changing the container changed the grip. Changing cereal to wine changed how the contents had to fall. I refined the prompt around those two details.
+
+To review the result, follow the fingers as the bottle tilts. Then follow the stream from the bottle to the glass. A believable opening frame can still lead to a broken pour halfway through the shot.
+
+## How I’d scope a new shot
+
+I’d start with a short clip and agree on the contact points that must stay convincing. For a product held in a hand, that might be the grip, the label and the instant the hand sets it down. Those moments give us a concrete way to review a first pass before editing a longer sequence.
 
 </Prose>
 

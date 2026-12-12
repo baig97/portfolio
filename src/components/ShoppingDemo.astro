@@ -13,7 +13,7 @@ const products = [
   <div class="shop-conversation">
     <header class="shop-head">
       <h2>Piko<span>.</span></h2>
-      <p>Try the shopping assistant</p>
+      <p>Interactive sample catalog</p>
     </header>
     <div class="chat-log" role="log" aria-live="polite" aria-label="Shopping conversation" tabindex="0">
       <p class="chat-user"><span class="sr-only">You said </span>Find lightweight road running shoes.</p>
@@ -31,6 +31,7 @@ const products = [
   </div>
   <div class="shop-foot">
     <button type="button" class="prompt" data-prompt hidden><span>Show shoes under $100</span><ArrowUp size={17} aria-hidden="true" /></button>
+    <a class="prompt" href="#contact" data-subject="Ecommerce catalog search" data-discuss hidden>Discuss my catalog <ArrowUpRight size={16} aria-hidden="true" /></a>
     <a class="shop-story" href="/work/piko/">Piko case study <ArrowUpRight size={14} aria-hidden="true"/></a>
     <button type="button" class="shop-reset" hidden aria-label="Start the shopping conversation over"><RotateCcw size={14} aria-hidden="true" />Start over</button>
   </div>
@@ -40,6 +41,7 @@ const products = [
   const shop = document.querySelector<HTMLElement>(".shop")!;
   const log = shop.querySelector<HTMLElement>(".chat-log")!;
   const prompt = shop.querySelector<HTMLButtonElement>("[data-prompt]")!;
+  const discuss = shop.querySelector<HTMLAnchorElement>("[data-discuss]")!;
   const reset = shop.querySelector<HTMLButtonElement>(".shop-reset")!;
   const grid = shop.querySelector<HTMLElement>("[data-results]")!;
   const badge = shop.querySelector<HTMLElement>("[data-filter]")!;
@@ -115,8 +117,9 @@ const products = [
       message("piko", "Cove Run is $89. That’s $7 less than Harbor Knit at $96.");
       cards[0].classList.add("best-price");
       phase = "compared";
+      discuss.hidden = false;
+      if (document.activeElement === prompt) discuss.focus({preventScroll: true});
       prompt.hidden = true;
-      reset.focus({preventScroll: true});
     }
     reset.hidden = false;
     prompt.removeAttribute("aria-disabled");
@@ -134,6 +137,7 @@ const products = [
     badge.lastElementChild!.textContent = "All prices";
     phase = "browse";
     prompt.firstElementChild!.textContent = "Show shoes under $100";
+    discuss.hidden = true;
     prompt.hidden = false;
     prompt.focus({preventScroll: true});
     reset.hidden = true;

@@ -16,16 +16,35 @@ const examples = [
   { title: "When each category needs different filters", slug: "lootmart", label: "LootMart", text: "A phone seller needs storage and color variants. A produce seller sells by weight. Interviews with about 20 merchants shaped how I’m rebuilding LootMart’s catalog and search filters." },
 ];
 ---
-<Layout title="Ecommerce Search Engineering" description="Explore ecommerce search engineering with Abdullah Baig. Try a shopping assistant and see how hybrid search, photo matching, and category filters work on a product catalog."
+<Layout title="Ecommerce Search Consultant | Relevance Audits and Tuning" description="Shoppers missing products you stock? I review failed searches, diagnose ranking and filter problems, and help your team test fixes against real queries."
   socialImage={{ src: pikoPreview, alt: "Piko’s shopping assistant shows three running shoe recommendations and their prices." }}
-  inquiry={{ heading: "Discuss your catalog search", note: "What did a shopper search for, and what should they have found? A sample query and the listing you expected are a good place to start.", subject: "Ecommerce catalog search" }}>
+  inquiry={{ heading: "Show me a search that went wrong", note: "What did a shopper type, what appeared and what should they have seen? A public listing and an example query are enough. Please leave out customer details.", subject: "Ecommerce catalog search" }}>
   <section class="shell search-intro">
     <div>
-      <h1>Ecommerce search engineering</h1>
-      <p>Shoppers describe what they want in their own words. Your catalog has product names, prices, and variants. I build search that connects the two.</p>
-      <a class="contact-link" href="#contact">Discuss your catalog search <ArrowUpRight size={17} aria-hidden="true" /></a>
+      <h1>Ecommerce search consulting</h1>
+      <p>When shoppers can’t find products you stock, I trace the problem to the catalog, filters or ranking. I also build shopping assistants and search by photo.</p>
+      <a class="contact-link" href="#contact">Send a failed search <ArrowUpRight size={17} aria-hidden="true" /></a>
     </div>
     <div class="example"><ShoppingDemo /></div>
+  </section>
+  <section class="audit">
+    <div class="shell audit-inner">
+      <div>
+        <h2>What a search audit covers</h2>
+        <p>We agree on representative queries and which listings should appear. I compare the actual results with those expectations and group the failures by cause.</p>
+        <p>You get a reusable set of test queries, a prioritized list of fixes and a walkthrough of how to check each change. I’ll quote the audit before we start. Implementation can follow separately.</p>
+        <a class="text-link" href="#contact">Ask for a scope and quote <ArrowUpRight size={16} aria-hidden="true" /></a>
+      </div>
+      <figure>
+        <figcaption>Sample test from the shoe catalog</figcaption>
+        <blockquote>“Running shoes under $100”</blockquote>
+        <dl>
+          <div><dt>Keep</dt><dd>Cove Run ($89) and Harbor Knit ($96)</dd></div>
+          <div><dt>Exclude</dt><dd>Vista Tempo ($134)</dd></div>
+        </dl>
+        <p>If all three appear, check which variant price the index holds and whether the budget became a filter. Then test a $100 pair to distinguish “under” from “up to”.</p>
+      </figure>
+    </div>
   </section>
   <section class="shell studies">
     <h2>Three ways shoppers search</h2>
@@ -64,19 +83,28 @@ const examples = [
 </Layout>
 <style>
   .search-intro { display:grid; grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr); align-items:center; gap:clamp(2rem,5vw,5rem); padding-block:clamp(3rem,7vw,6rem); }
-  h1,h2,h3 { font-family:var(--display); text-wrap:balance; }
+  h1,h2,h3 { font-weight:650; font-family:var(--display); text-wrap:balance; }
   h1 { font-size:clamp(2.45rem,4.7vw,4.25rem); line-height:1.02; letter-spacing:-.04em; }
   .search-intro p { max-width:42ch; margin-block:1.25rem; font-size:1.1rem; line-height:1.55; }
-  .contact-link,.studies a { display:inline-flex; align-items:center; gap:.45rem; font-weight:650; }
-  .contact-link { background:var(--site-foreground); color:white; border-radius:2rem; padding:.85rem 1.15rem; }
+  .contact-link,.studies a { display:inline-flex; align-items:center; gap:.45rem; font-weight:650; min-height:44px; }
+  .contact-link { background:var(--site-foreground); color:white; border-radius:.55rem; padding:.85rem 1.15rem; }
   .contact-link:hover { background:var(--site-primary); }
-  .example :global(.shop) { grid-template-columns:minmax(0,1fr); }
-  .example :global(.shop-conversation) { grid-row:auto; }
-  .example :global(.shop-foot) { grid-column:1; }
+  .audit { background:var(--site-surface); margin-bottom:clamp(2rem,6vw,5rem); }
+  .audit-inner { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.9fr); align-items:center; gap:clamp(2rem,5vw,4.5rem); padding-block:clamp(2rem,6vw,4.5rem); }
+  .audit h2 { margin-bottom:1.1rem; }
+  .audit p { line-height:1.65; margin-top:.9rem; }
+  .audit a { margin-top:.5rem; }
+  .audit figure { padding:clamp(1.2rem,3vw,2rem); background:var(--site-background); border-radius:.85rem; }
+  .audit figcaption { margin:0; color:var(--site-muted-foreground); font-size:.9rem; }
+  blockquote { font:650 clamp(1.35rem,2.3vw,1.9rem)/1.22 var(--display); letter-spacing:-.03em; margin:.6rem 0 1rem; }
+  .audit dl div { display:grid; grid-template-columns:5rem 1fr; padding-block:.6rem; border-top:1px solid var(--site-border); }
+  .audit dt { font-weight:650; }
+  .audit dd { font-variant-numeric:tabular-nums; }
+  .audit figure p { font-size:.94rem; }
   .studies { padding-bottom:clamp(3rem,7vw,6rem); }
   h2 { font-size:clamp(2rem,4vw,3.1rem); line-height:1.1; letter-spacing:-.035em; margin-bottom:2rem; }
   article { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.86fr); align-items:center; gap:clamp(2rem,6vw,6rem); padding:2rem 0; border-top:1px solid var(--site-border); }
-  h3 { font-weight:650; font-size:clamp(1.5rem,2.5vw,2rem); letter-spacing:-.035em; line-height:1.12; }
+  h3 { font-size:clamp(1.5rem,2.5vw,2rem); letter-spacing:-.035em; line-height:1.12; }
   .case-copy p { margin-top:.75rem; max-width:56ch; line-height:1.6; }
   .scene { border-radius:.85rem; padding:clamp(1rem,2.5vw,2rem); min-height:12rem; display:grid; align-items:center; }
   .scene[data-project=piko] { background:#e8eeff; color:#172e69; }
@@ -101,5 +129,10 @@ const examples = [
   .category dd { margin:0; font-weight:650; }
   .studies a { margin-top:.65rem; color:var(--site-primary); }
   .studies a:hover { text-decoration:underline; }
-  @media(max-width:780px) { .search-intro,article { grid-template-columns:minmax(0,1fr); } article { gap:1.15rem; } }
+  @media(max-width:780px) { .search-intro,article,.audit-inner { grid-template-columns:minmax(0,1fr); } article { gap:1.15rem; } }
+  @media(max-width:390px) {
+    .category dl { grid-template-columns:1fr; gap:.15rem; }
+    .category dd + dt { margin-top:.35rem; }
+    .pairs figcaption { flex-wrap:wrap; }
+  }
 </style>

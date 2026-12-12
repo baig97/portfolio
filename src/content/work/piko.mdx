@@ -2,18 +2,21 @@
 title: Piko
 slug: piko
 website: https://trypiko.app
-summary: "Ask for running shoes. Add a budget. Piko remembers which shoes you meant and narrows the shortlist across stores."
-topic: Conversational shopping
-tags: ["Conversational commerce", "Agentic commerce", "Hybrid product search"]
+topic: Piko, an AI shopping assistant
+status: Public beta
+seoTitle: "Piko | Building an AI Shopping Assistant with Elasticsearch"
+description: "How I combined keyword and semantic search across stores, kept a shopper’s budget in context and built a blind test to compare Piko with Shopify search."
+summary: "More than 200 people used Piko in its first two weeks. I built it so a shopper could ask for shoes, add a budget and compare pairs across stores without starting over."
+tags: ["Elasticsearch", "Hybrid search", "Shopify APIs"]
 invitation: "What do your shoppers ask for?"
-contactSubject: "What my shoppers are looking for"
-conversation: "Send me a search that trips up your catalog. That\u2019s a good place for us to start."
+contactSubject: "Conversational product search"
+conversation: "Share a search, the follow-up question and the product you’d expect to see. A public listing is enough."
 role: Founder and product engineer
 related:
   - slug: visual-product-search
     hook: "What if the shopper starts with a photo?"
   - slug: lootmart
-    hook: "Follow a grocery order from checkout to the customer’s door."
+    hook: "Follow an order from checkout to the customer’s door."
 order: 1
 cover: ../../assets/work/piko.png
 alt: A Piko conversation showing three running shoe recommendations and their prices
@@ -23,22 +26,32 @@ import Prose from "@/components/case-study/Prose.astro";
 import Video from "@/components/case-study/Video.astro";
 import cover from "@/assets/work/piko.png";
 
-<Video title="See Piko in action" description="Using a sample catalog, the demo searches for lightweight running shoes, narrows the results by budget, compares two pairs, and adds a selected size to the cart." src="/media/piko-demo.mp4" poster={cover} width={1920} height={1080} />
+<Video title="From three pairs to one" description="In this sample catalog, the shopper sets a budget, compares two pairs and adds a size to a demo cart. The walkthrough ends before checkout." src="/media/piko-demo.mp4" poster={cover} width={1920} height={1080} />
 
 <Prose>
 
-## What happens when a shopper changes their mind?
+## What does “under $100” refer to?
 
-“Under $100” makes sense halfway through a conversation. As a search query on its own, it could mean almost anything. In Piko, the shopper can set that budget after asking for running shoes, compare the two remaining pairs, then choose a size.
+On its own, it could mean almost anything. After a request for lightweight running shoes, it changes just one part of the search. The shoes still need to be suitable for running.
 
-That last step is where conversational commerce meets agentic commerce in this demo. At the shopper’s direction, the assistant puts the selected item in a sample cart. The walkthrough ends there.
+In the example, the $134 pair drops out. When the shopper asks which pair costs less, the assistant compares the two still on screen. Cove Run costs $89 and Harbor Knit costs $96. That $7 difference is easy to check, and so is whether the assistant kept the right two pairs.
 
-## How does Piko search across stores?
+## Searching across stores
 
-I built the first version of Piko using Shopify’s MCP. I used Shopify’s APIs to bring product listings from different stores into one catalog.
+I built the first version with Shopify’s MCP and used Shopify’s APIs to bring listings from different stores into one catalog. An exact product name and a description like “lightweight shoes for the road” give a search engine very different clues.
 
-Later, I built a search system for that catalog in Elasticsearch. Full-text search picks up exact product names. Vector search helps when a shopper describes an item in their own words. Reciprocal rank fusion combines their positions into one shortlist.
+For Piko’s Elasticsearch index, I used BM25 for words that appear in a listing and sparse embeddings for meaning. Reciprocal rank fusion combines the two ranked lists. A listing that appears near the top of both gets credit from both, even when the underlying scores use different scales.
 
-I took Piko from customer discovery to a public beta. More than 200 people used Piko in its first two weeks.
+## How I compared search results
+
+A plausible shortlist is easy to demonstrate. Deciding whether to switch search engines takes a repeatable comparison. I built a blind evaluation tool for Elasticsearch and Shopify search.
+
+1. **Keep the questions fixed.** I versioned the query sets so I could repeat a comparison after changing the search configuration.
+2. **Hide the engine names.** The reviewer sees two sets of results for the same query and can choose a winner or call a tie.
+3. **Review speed alongside relevance.** I recorded latency per query and tracked wins and ties. That let me inspect a slow query separately from one that returned the wrong products.
+
+For a store considering a change, I’d include exact model numbers, descriptive searches and strict constraints in separate groups. A better result for “lightweight” is little consolation if the customer typing a model number stops finding it.
+
+[See how I’d audit your catalog search](/ecommerce-search-engineering/)
 
 </Prose>

@@ -1,4 +1,6 @@
 ---
+import { getImage } from "astro:assets";
+
 interface Props {
   title: string;
   description: string;
@@ -9,10 +11,11 @@ interface Props {
 }
 
 const { title, description, src, poster, width, height } = Astro.props;
+const preview = await getImage({ src: poster, width: Math.min(1200, poster.width), format: "webp" });
 ---
 <figure class="case-video">
   <h2>{title}</h2>
-  <video controls playsinline preload="none" width={width} height={height} poster={poster.src}
+  <video controls playsinline preload="none" width={width} height={height} poster={preview.src}
     style={`aspect-ratio: ${width} / ${height}`} aria-label={title}>
     <source src={src} type="video/mp4" />
     <a href={src}>Open the video</a>

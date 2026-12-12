@@ -7,12 +7,12 @@ import Waves from "@/components/react-bits/Waves";
 import portrait from "@/assets/abdullah-portrait.jpg";
 import EngineeringExperience from "@/components/EngineeringExperience.astro";
 import ProjectStage from "@/components/ProjectStage.astro";
-import ShoppingDemo from "@/components/ShoppingDemo.astro";
+import ProjectExamples from "@/components/ProjectExamples.astro";
 import "@/styles/home.css";
 
-const capabilities = ["find products by photo.", "turn searches into shortlists.", "automate video edits."];
+const ending = "and systems that make them work.";
 ---
-<Layout description="Abdullah Baig builds AI search tools, including a shopping assistant and a visual search demo that matches product photos to catalog listings.">
+<Layout description="I’m Abdullah Baig, a product engineer and founder of Piko and LootMart. Explore my work in applied AI, system design and full-stack product development.">
   <section class="opening" aria-labelledby="intro">
     <div class="search-field" aria-hidden="true">
       <Waves client:media="(prefers-reduced-motion: no-preference)" lineColor="#6788bc" accentColor="#2348cb"
@@ -22,37 +22,24 @@ const capabilities = ["find products by photo.", "turn searches into shortlists.
     <div class="shell masthead">
       <div class="introduction">
         <div class="signature">
-          <Image src={portrait} alt="" widths={[96,192,256]} sizes="(max-width: 759px) 76px, 104px" loading="eager" />
-          <div><strong>Abdullah Baig</strong><span>Product engineer · Applied AI</span></div>
+          <Image src={portrait} alt="" widths={[96,192,256]} sizes="(max-width: 759px) 64px, 84px" loading="eager" />
+          <div><strong>Abdullah Baig</strong><span>Product engineer &amp; founder</span></div>
         </div>
-        <h1 id="intro" class="typed-headline">
-          I help teams
-          <span class="headline-ending">
-            <span class="headline-copy">{capabilities[0]}</span>
-            {capabilities.slice(1).map(phrase => <span class="sizing-copy" aria-hidden="true">{phrase}</span>)}
-            <span class="headline-animation" aria-hidden="true"><TextType
-              client:media="(prefers-reduced-motion: no-preference)" as="span"
-              text={capabilities} startWithFullText={true} typingSpeed={48}
-              deletingSpeed={23} pauseDuration={2100} loop={false} showCursor={false} /></span>
-          </span>
-        </h1>
-        <p>I founded Piko, an AI shopping assistant, and LootMart, a local delivery marketplace.</p>
-        <p class="experience">Previously an AI engineer at Cowlar (YC W17).</p>
+        <h1 id="intro">I build AI apps <span class="headline-ending">
+          <span class="headline-copy">{ending}</span>
+          <span class="headline-animation" aria-hidden="true"><TextType
+            client:media="(prefers-reduced-motion: no-preference)" as="span"
+            text={ending} typingSpeed={38} loop={false} showCursor={false} /></span>
+        </span></h1>
+        <p>I founded Piko, a shopping assistant, and LootMart, a local delivery marketplace. My work spans applied AI, system design and full-stack product engineering.</p>
         <div class="masthead-links">
-          <a href="#experience">Explore my work <ArrowDown size={15} aria-hidden="true"/></a>
-          <a href="#contact">Get in touch <ArrowUpRight size={15} aria-hidden="true"/></a>
+          <a href="#selected-work">Explore my work <ArrowDown size={16} aria-hidden="true"/></a>
+          <a href="#contact">Discuss a project <ArrowUpRight size={16} aria-hidden="true"/></a>
         </div>
       </div>
-      <ShoppingDemo />
+      <ProjectExamples />
     </div>
   </section>
-  <EngineeringExperience />
   <ProjectStage />
+  <EngineeringExperience />
 </Layout>
-
-<style>
-  .introduction > .experience { font-size: .875rem; margin-block: .4rem; }
-  .headline-ending { display: grid; }
-  .headline-copy, .sizing-copy { grid-area: 1 / 1; }
-  .sizing-copy { visibility: hidden; }
-</style>

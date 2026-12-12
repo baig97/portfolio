@@ -1,0 +1,113 @@
+---
+import ShoppingDemo from "./ShoppingDemo.astro";
+import { ArrowUpRight, RotateCcw, ShoppingBag, Store, Bike } from "lucide-react";
+
+const views = [
+  { name: "Shopper", app: "Next.js storefront", Icon: ShoppingBag, detail: "Choose a store, fill a basket and give the rider a delivery address." },
+  { name: "Merchant", app: "Next.js merchant portal", Icon: Store, detail: "Check what the shopper ordered and how much of each item to pack." },
+  { name: "Rider", app: "Expo rider app", Icon: Bike, detail: "Pick up the packed order and take it to the shopper’s address." },
+];
+---
+<div class="examples" data-examples>
+  <div class="switch" role="group" aria-label="Choose an engineering example" hidden>
+    <button type="button" aria-controls="applied-ai" aria-pressed="true">Applied AI</button>
+    <button type="button" aria-controls="system-design" aria-pressed="false">System design</button>
+    <button type="button" aria-controls="full-stack" aria-pressed="false">Full-stack</button>
+  </div>
+  <div id="applied-ai"><ShoppingDemo /></div>
+  <section class="workflow" id="system-design" hidden>
+    <header>
+      <h2>One order, two attempts</h2>
+      <p>LootMart · Illustrative retry</p>
+    </header>
+    <div class="body">
+      <p>The order was saved, but the connection dropped before the shop got the packing request. What happens when the app retries?</p>
+      <dl aria-live="polite" aria-atomic="true">
+        <div><dt>Order #047</dt><dd>Saved</dd></div>
+        <div><dt>Packing request</dt><dd data-state>Interrupted</dd></div>
+        <div><dt>Orders created</dt><dd>1</dd></div>
+      </dl>
+      <button type="button" data-retry><RotateCcw size={16} aria-hidden="true" /><span>Retry request</span></button>
+      <a href="/work/lootmart/#retries">How retries work <ArrowUpRight size={16} aria-hidden="true" /></a>
+    </div>
+  </section>
+  <section class="workflow" id="full-stack" hidden>
+    <header>
+      <h2>Three views of one order</h2>
+      <p>LootMart · Sample delivery</p>
+    </header>
+    <div class="body">
+      <p>I built three interfaces on one PostgreSQL backend. Each person needs a different part of order #047.</p>
+      <div class="roles" role="group" aria-label="View order as">
+        {views.map(({name}, i) => <button type="button" aria-controls={"view-" + i} aria-pressed={i === 0 ? "true" : "false"}>{name}</button>)}
+      </div>
+      {views.map(({app, Icon, detail}, i) => <div class="role-view" id={"view-" + i} hidden={i !== 0}>
+        <h3><Icon size={20} aria-hidden="true" />{app}</h3>
+        <p>{detail}</p>
+      </div>)}
+      <a href="/work/lootmart/">Follow an order <ArrowUpRight size={16} aria-hidden="true" /></a>
+      <a href="#contact" data-subject="A full-stack product build">Discuss a build <ArrowUpRight size={16} aria-hidden="true" /></a>
+    </div>
+  </section>
+</div>
+<script>
+  const examples = document.querySelector<HTMLElement>("[data-examples]")!;
+  for (const group of examples.querySelectorAll<HTMLElement>("[role=group]")) {
+    const buttons = group.querySelectorAll<HTMLButtonElement>("button[aria-controls]");
+    for (const button of buttons) {
+      button.addEventListener("click", () => {
+        for (const option of buttons) {
+          option.setAttribute("aria-pressed", String(option === button));
+          document.getElementById(option.getAttribute("aria-controls")!)!.hidden = option !== button;
+        }
+      });
+    }
+    group.hidden = false;
+  }
+  const retry = examples.querySelector<HTMLButtonElement>("[data-retry]")!;
+  const state = examples.querySelector<HTMLElement>("[data-state]")!;
+  retry.addEventListener("click", () => {
+    const done = state.toggleAttribute("data-done");
+    state.textContent = done ? "Resumed" : "Interrupted";
+    retry.querySelector("span")!.textContent = done ? "Reset example" : "Retry request";
+  });
+</script>
+<style>
+  .examples { min-width:0; }
+  .switch:not([hidden]),.roles { display:flex; flex-wrap:wrap; align-items:center; gap:0 clamp(.8rem,2vw,1.5rem); }
+  .switch { margin-bottom:.65rem; }
+  button,a { display:inline-flex; align-items:center; gap:.45rem; cursor:pointer; font-size:.9rem; min-height:44px; font-weight:620; }
+  button[aria-pressed] { color:var(--site-muted-foreground); border-bottom:3px solid transparent; }
+  button[aria-pressed=true],button[aria-pressed]:hover { color:var(--site-primary); border-color:currentColor; }
+  .workflow { background:var(--site-surface); border-radius:.85rem; overflow:clip; box-shadow:var(--demo-shadow); }
+  header { background:#165046; padding:1.55rem; color:var(--site-surface); }
+  #full-stack header { background:#533619; }
+  h2 { font:650 clamp(1.6rem,3vw,2.15rem)/1.1 var(--display); letter-spacing:-.035em; margin-bottom:.55rem; }
+  .body { padding:1.25rem 1.55rem; line-height:1.55; }
+  .body p { max-width:50ch; }
+  dl { margin-block:1rem; }
+  dl div { display:flex; justify-content:space-between; flex-wrap:wrap; gap:.4rem; padding-block:.55rem; border-top:1px solid var(--site-border); }
+  dd { font-weight:650; color:#165046; }
+  [data-state]:not([data-done]) { color:#983e16; }
+  [data-retry] { padding-inline:1rem; color:var(--site-surface); background:var(--site-primary); border-radius:.5rem; }
+  [data-retry]:hover { background:var(--site-foreground); }
+  .roles { margin-block:.8rem; }
+  .role-view { padding-block:.6rem .9rem; min-height:8rem; }
+  h3 { display:flex; gap:.5rem; align-items:center; font-weight:650; margin-bottom:.45rem; }
+  a { color:var(--site-primary); }
+  a:hover { text-decoration:underline; }
+  [data-retry] { margin-right:1rem; }
+  a + a { margin-left:1rem; }
+  @media(max-width:540px) {
+    .body,header { padding:1rem; }
+    button,a { font-size:clamp(.8rem,3.5vw,.9rem); }
+    .switch:not([hidden]) { justify-content:space-between; gap:0 .5rem; }
+    a + a { margin:0; }
+    .body a { margin-right:.75rem; }
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    button[aria-pressed] { transition:color .18s, border-color .18s; }
+    .examples > [id]:not([hidden]), .role-view:not([hidden]) { animation:show-example .28s ease-out; }
+    @keyframes show-example { from { opacity:0; transform:translateY(7px); } }
+  }
+</style>

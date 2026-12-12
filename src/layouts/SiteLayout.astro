@@ -15,19 +15,31 @@ interface Props {
 }
 const { project, inquiry, title, socialImage, description = "Selected work by Muhammad Abdullah Baig in applied AI, search, and full-stack product engineering." } = Astro.props;
 const name = "Muhammad Abdullah Baig";
-const pageTitle = title ? title + " | " + name : name + " | Product Engineer";
+const pageTitle = title ?? "Abdullah Baig | Applied AI, System Design & Full-Stack Engineering";
 const isHome = Astro.url.pathname === "/";
 const onWork = Astro.url.pathname.startsWith("/work/");
 const origin = Astro.site!;
 const canonical = new URL(Astro.url.pathname, origin).href;
-const missing = title === "Page not found";
+const missing = Astro.response.status === 404 || Astro.url.pathname === "/404/" || Astro.url.pathname === "/404.html";
 const share = await getImage(socialImage
   ? { src: socialImage.src, width: 1200, format: "jpeg" }
   : { src: project?.cover ?? portrait, width: project ? 1000 : 800, format: "jpeg" });
 const imageAlt = socialImage?.alt ?? project?.alt ?? name;
 const image = new URL(share.src,origin).href;
-const person = {"@type":"Person","@id":new URL("/#abdullah",origin).href,name,sameAs:Object.values(contact)};
-const graph = {"@context":"https://schema.org","@graph":[person,{"@type":project ? "CreativeWork" : isHome ? "ProfilePage" : inquiry ? "WebPage" : "CollectionPage",url:canonical,name:project?.title ?? pageTitle,description,image,keywords:project?.tags,creator:{"@id":person["@id"]},mainEntity:isHome ? {"@id":person["@id"]} : undefined}]};
+const person = {
+  "@type": "Person", "@id": new URL("/#abdullah", origin).href,
+  name, alternateName: "Abdullah Baig", jobTitle: "Product engineer",
+  url: origin.href, sameAs: Object.values(contact),
+};
+const graph = {
+  "@context": "https://schema.org",
+  "@graph": [person, {
+    "@type": project ? "CreativeWork" : isHome ? "ProfilePage" : onWork ? "CollectionPage" : "WebPage",
+    url: canonical, name: project?.title ?? pageTitle, description, image,
+    keywords: project?.tags, creator: { "@id": person["@id"] },
+    mainEntity: isHome ? { "@id": person["@id"] } : undefined,
+  }],
+};
 ---
 <!doctype html>
 <html lang="en">
@@ -43,11 +55,9 @@ const graph = {"@context":"https://schema.org","@graph":[person,{"@type":project
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={image} />
     <meta property="og:image:alt" content={imageAlt} />
-    {socialImage && <>
-      <meta property="og:image:type" content="image/jpeg" />
-      <meta property="og:image:width" content={socialImage.src.width} />
-      <meta property="og:image:height" content={socialImage.src.height} />
-    </>}
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content={String(share.attributes.width)} />
+    <meta property="og:image:height" content={String(share.attributes.height)} />
     <meta name="twitter:card" content={project || socialImage ? "summary_large_image" : "summary"} />
     <meta name="twitter:image" content={image} />
     <meta name="twitter:image:alt" content={imageAlt} />
@@ -60,39 +70,50 @@ const graph = {"@context":"https://schema.org","@graph":[person,{"@type":project
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header" data-home-nav={isHome || undefined}>
       <div class="shell header-inner">
-        <a class="wordmark" href="/" aria-label={name + ", home"}>{isHome && <Image src={portrait} alt="" widths={[40,80]} sizes="32px" />}Abdullah Baig<span>.</span></a>
+        <a class="wordmark" href="/" aria-label={name + ", home"}>{isHome && <Image src={portrait} alt="" widths={[40,80]} sizes="32px" />}<span class="brand-full">Abdullah Baig</span><span class="brand-short">AB</span><span>.</span></a>
         <nav aria-label="Main navigation">
           <a href="/work/" aria-current={onWork ? (Astro.url.pathname === "/work/" ? "page" : "true") : undefined}>Work</a>
-          {isHome && <a href="#experience">Experience</a>}
+          <a href="/#services">Services</a>
+          <a href="/#experience">Experience</a>
           <a href="#contact">Contact</a>
         </nav>
       </div>
     </header>
     <main id="main" tabindex="-1">
       <slot />
-      <Conversation defaultSubject={inquiry?.subject ?? project?.contactSubject} heading={isHome ? "Get in touch" : inquiry?.heading ?? project?.invitation} note={isHome ? "Have a project or a product engineering role in mind? I’d like to hear about it." : inquiry?.note ?? project?.conversation} />
+      <Conversation defaultSubject={inquiry?.subject ?? project?.contactSubject} heading={isHome ? "What are you working on?" : inquiry?.heading ?? project?.invitation} note={isHome ? "Tell me what you want to build, where you’re stuck, or which engineering role you’re hiring for." : inquiry?.note ?? project?.conversation} />
       <slot name="after-contact" />
     </main>
     <footer class="site-footer">
       <div class="shell footer-inner">
         <a class="footer-name" href="/">{name}</a>
-
+        <nav class="footer-links" aria-label="More about my work">
+          <a href="/work/">All case studies</a>
+          <a href="/ecommerce-search-engineering/">Ecommerce search consulting</a>
+          <a href={contact.upwork}>Client feedback on Upwork</a>
+        </nav>
       </div>
     </footer>
   </body>
 </html>
 
-
 <script>
   const nav = document.querySelector<HTMLElement>("[data-home-nav]");
   const hero = document.querySelector(".opening");
   if (nav && hero) {
-    const update = () => nav.toggleAttribute("data-visible", hero.getBoundingClientRect().bottom <= 1);
-    update();
-    new IntersectionObserver(update, { rootMargin: "-1px 0px 0px" }).observe(hero);
-    new ResizeObserver(() => {
-      document.documentElement.style.setProperty("--home-nav-height", nav.offsetHeight + "px");
-    }).observe(nav);
-    window.addEventListener("pageshow", update);
+    // Reveal when only the header and anchor clearance remain in the hero.
+    let observer: IntersectionObserver;
+    const watchHero = () => {
+      const height = nav.offsetHeight;
+      const edge = height + parseFloat(getComputedStyle(document.documentElement).fontSize) + 2;
+      document.documentElement.style.setProperty("--home-nav-height", height + "px");
+      observer?.disconnect();
+      observer = new IntersectionObserver(([entry]) => {
+        nav.toggleAttribute("data-visible", entry.boundingClientRect.bottom <= edge);
+      }, { rootMargin: "-" + edge + "px 0px 0px" });
+      observer.observe(hero);
+    };
+    new ResizeObserver(watchHero).observe(nav);
+    nav.setAttribute("data-ready", "");
   }
 </script>

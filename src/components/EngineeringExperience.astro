@@ -10,7 +10,7 @@ const roles = [
 ---
 <section id="experience" aria-label="Engineering experience">
   <div class="shell">
-      <h2>I’ve built AI for manufacturing and beauty tech.</h2>
+      <h2>Engineering experience</h2>
       <div class="timeline">
         {roles.map((r,i) => <article>
           <p class="date">{r.dates}</p>
@@ -55,7 +55,7 @@ const roles = [
   });
 </script>
 <style>
-  section {padding-block:clamp(2.5rem,6vw,5rem);background:var(--site-surface);scroll-margin-top:var(--home-nav-height,4rem)}
+  section {padding-block:clamp(2.5rem,6vw,5rem);background:var(--site-surface);scroll-margin-top:1rem}
   small,.date,.company{font-size:.85rem;color:var(--site-muted-foreground)}
   h2{font:620 clamp(2.2rem,4.5vw,3.9rem)/1.04 var(--display);letter-spacing:-.04em;max-width:23ch;text-wrap:balance;margin-bottom:clamp(1.6rem,4vw,3rem)}
   h3{font:620 clamp(1.4rem,2.2vw,2rem)/1.12 var(--display);letter-spacing:-.03em;text-wrap:balance}
