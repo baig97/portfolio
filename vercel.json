@@ -1,4 +1,16 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "trailingSlash": true
+  "trailingSlash": true,
+  "redirects": [
+    {
+      "source": "/blogs/",
+      "destination": "/devlogs/",
+      "permanent": true
+    },
+    {
+      "source": "/blogs/:slug/",
+      "destination": "/devlogs/:slug/",
+      "permanent": true
+    }
+  ]
 }

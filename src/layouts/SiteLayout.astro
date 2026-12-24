@@ -8,7 +8,7 @@ import { contact } from "@/lib/work";
 
 interface Props {
   inquiry?: { heading: string; note: string; subject: string };
-  post?: CollectionEntry<"blog">["data"];
+  post?: CollectionEntry<"devlog">["data"];
   project?: CollectionEntry<"work">["data"];
   title?: string;
   description?: string;
@@ -18,7 +18,7 @@ const { project, post, inquiry, title, socialImage, description = "Selected work
 const name = "Muhammad Abdullah Baig";
 const pageTitle = title ?? "Abdullah Baig | Applied AI, System Design & Full-Stack Engineering";
 const isHome = Astro.url.pathname === "/";
-const onBlogs = Astro.url.pathname.startsWith("/blogs/");
+const onDevlogs = Astro.url.pathname.startsWith("/devlogs/");
 const onWork = Astro.url.pathname.startsWith("/work/");
 const origin = Astro.site!;
 const canonical = new URL(Astro.url.pathname, origin).href;
@@ -36,7 +36,7 @@ const person = {
 const graph = {
   "@context": "https://schema.org",
   "@graph": [person, {
-    "@type": post ? "BlogPosting" : project ? "CreativeWork" : isHome ? "ProfilePage" : onWork || onBlogs ? "CollectionPage" : "WebPage",
+    "@type": post ? "BlogPosting" : project ? "CreativeWork" : isHome ? "ProfilePage" : onWork || onDevlogs ? "CollectionPage" : "WebPage",
     url: canonical, name: post?.title ?? project?.title ?? pageTitle, description, image,
     headline: post?.title, datePublished: post?.publishedAt.toISOString(),
     author: post ? { "@id": person["@id"] } : undefined,
@@ -77,7 +77,7 @@ const graph = {
         <a class="wordmark" href="/" aria-label={name + ", home"}>{isHome && <Image src={portrait} alt="" widths={[40,80]} sizes="32px" />}<span class="brand-full">Abdullah Baig</span><span class="brand-short">AB</span><span>.</span></a>
         <nav aria-label="Main navigation">
           <a href="/work/" aria-current={onWork ? (Astro.url.pathname === "/work/" ? "page" : "true") : undefined}>Work</a>
-          <a href="/blogs/" aria-current={onBlogs ? (Astro.url.pathname === "/blogs/" ? "page" : "true") : undefined}>Blogs</a>
+          <a href="/devlogs/" aria-current={onDevlogs ? (Astro.url.pathname === "/devlogs/" ? "page" : "true") : undefined}>Devlogs</a>
           <a href="/#experience">Experience</a>
           <a href="/#services">Services</a>
           <a href="#contact">Contact</a>

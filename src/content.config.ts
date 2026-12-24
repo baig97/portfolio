@@ -25,8 +25,8 @@ const work = defineCollection({
   }),
 });
 
-const blog = defineCollection({
-  loader: glob({ base: "./src/content/blog", pattern: "*.{md,mdx}" }),
+const devlog = defineCollection({
+  loader: glob({ base: "./src/content/devlog", pattern: "*.{md,mdx}" }),
   schema: ({ image }) => z.object({
     title: z.string().min(1),
     description: z.string().min(1),
@@ -40,4 +40,4 @@ const blog = defineCollection({
   }),
 });
 
-export const collections = { work, blog };
+export const collections = { work, devlog };

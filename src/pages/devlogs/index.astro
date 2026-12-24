@@ -4,19 +4,19 @@ import { Image } from "astro:assets";
 import { ArrowUpRight } from "lucide-react";
 import Layout from "@/layouts/SiteLayout.astro";
 
-const posts = (await getCollection("blog")).sort(
+const posts = (await getCollection("devlog")).sort(
   (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime()
 );
 ---
-<Layout title="Blogs | Abdullah Baig" description="Practical walkthroughs from Abdullah Baig on building products, working with AI and testing ideas in code.">
+<Layout title="Devlogs | Abdullah Baig" description="Devlogs by Abdullah Baig about building products, experimenting with AI and what changed along the way.">
   <section class="shell page-heading">
-    <h1>Blogs</h1>
+    <h1>Devlogs</h1>
     <p>Things I’ve built, how they work and what I’d do differently next time.</p>
   </section>
-  <section class="shell work-section work-grid" aria-label="Latest posts">
+  <section class="shell work-section work-grid" aria-label="Latest devlogs">
     {posts.map(({ id, data }) => (
       <article class="project-card">
-        <a class="project-link" href={`/blogs/${id}/`} aria-labelledby={`title-${id}`}>
+        <a class="project-link" href={`/devlogs/${id}/`} aria-labelledby={`title-${id}`}>
           <div class="project-image">
             <Image src={data.cover} alt={data.alt} widths={[320, 560, 860]} sizes="(max-width:619px) 90vw, 272px" />
           </div>
@@ -25,7 +25,7 @@ const posts = (await getCollection("blog")).sort(
             <h2 id={`title-${id}`}>{data.title}</h2>
             <p>{data.description}</p>
             <ul class="project-tags" aria-label="Topics">{data.tags.map(tag => <li>{tag}</li>)}</ul>
-            <span class="case-link">Read the post <ArrowUpRight size={15} aria-hidden="true" /></span>
+            <span class="case-link">Read the devlog <ArrowUpRight size={15} aria-hidden="true" /></span>
           </div>
         </a>
       </article>
