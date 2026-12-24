@@ -1,0 +1,116 @@
+---
+import { ChevronDown } from "lucide-react";
+import type { MarkdownHeading } from "astro";
+
+interface Props { headings: MarkdownHeading[] }
+const { headings } = Astro.props;
+const sections = [{ slug:"post-start", text:"Overview", depth:2 }, ...headings.filter(h => h.depth >= 2)];
+---
+<nav aria-label="On this page" data-outline>
+  <div class="title">On this page</div>
+  <button hidden type="button" aria-expanded="false" aria-controls="post-sections">
+    <span>On this page</span><ChevronDown size={18} aria-hidden="true" />
+  </button>
+  <ol id="post-sections">
+    {sections.map(({slug, text, depth}) =>
+      <li><a href={`#${slug}`} style={`--level:${depth - 2}`}>{text}</a></li>
+    )}
+  </ol>
+  <div class="track" aria-hidden="true"><div></div></div>
+</nav>
+<script>
+  const nav = document.querySelector<HTMLElement>("[data-outline]");
+  if (nav) {
+    const button = nav.querySelector("button")!;
+    const list = nav.querySelector("ol")!;
+    const label = button.querySelector("span")!;
+    const article = document.getElementById("post-start")!;
+    const sections = Array.from(nav.querySelectorAll("a"), link => ({
+      link, target: document.getElementById(decodeURIComponent(link.hash.slice(1)))!,
+    }));
+    const close = () => button.setAttribute("aria-expanded", "false");
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      button.setAttribute("aria-expanded", String(button.getAttribute("aria-expanded") !== "true"));
+    });
+    nav.addEventListener("click", event => {
+      if ((event.target as Element).closest("a")) close();
+    });
+    document.addEventListener("click", event => {
+      if (!nav.contains(event.target as Node)) close();
+    });
+    nav.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        close();
+        button.focus();
+      }
+    });
+    nav.addEventListener("focusout", event => {
+      if (!nav.contains(event.relatedTarget as Node | null)) close();
+    });
+
+    let current = -1;
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const line = Math.max(88, window.innerHeight * .2);
+      let index = 0;
+      for (let i = 1; i < sections.length; i++) {
+        if (sections[i].target.getBoundingClientRect().top > line) break;
+        index = i;
+      }
+      if (current !== index) {
+        sections[current]?.link.removeAttribute("aria-current");
+        const { link } = sections[index];
+        link.setAttribute("aria-current", "location");
+        label.textContent = link.textContent;
+        button.setAttribute("aria-label", "On this page, current section: " + link.textContent);
+        if (list.clientHeight && list.scrollHeight > list.clientHeight) {
+          const bounds = list.getBoundingClientRect();
+          const active = link.getBoundingClientRect();
+          if (active.bottom > bounds.bottom) list.scrollTop += active.bottom - bounds.bottom;
+          if (active.top < bounds.top) list.scrollTop += active.top - bounds.top;
+        }
+        current = index;
+      }
+      const rect = article.getBoundingClientRect();
+      const progress = Math.min(1, Math.max(0, -rect.top / Math.max(1, rect.height - window.innerHeight)));
+      nav.style.setProperty("--progress", String(progress));
+    };
+    const schedule = () => {
+      if (!queued) requestAnimationFrame(update);
+      queued = true;
+    };
+    update();
+    window.addEventListener("scroll", schedule, { passive:true });
+    window.addEventListener("resize", schedule);
+    new ResizeObserver(schedule).observe(article);
+  }
+</script>
+<style>
+  nav { align-self:start; position:sticky; top:2rem; color:var(--site-muted-foreground); font-size:.88rem; line-height:1.4; }
+  .title { font-weight:650; margin-bottom:.9rem; color:var(--site-foreground); }
+  ol { max-height:calc(100dvh - 8rem); overflow:auto; }
+  a { display:block; border-left:2px solid var(--site-border); padding:.48rem .3rem .48rem calc(.9rem + var(--level) * .85rem); }
+  a:hover, a[aria-current] { color:var(--site-primary); }
+  a[aria-current] { border-color:currentColor; font-weight:650; }
+  a:hover { text-decoration:underline; text-underline-offset:.22em; }
+  a:focus-visible { outline-offset:-2px; }
+  button { display:none; }
+  .track { height:3px; background:var(--site-border); margin-top:1.25rem; }
+  .track div { height:100%; background:var(--site-primary); transform:scaleX(var(--progress,0)); transform-origin:left; }
+  @media(max-width: 999px) {
+    nav { position:relative; top:0; z-index:5; background:var(--site-background); }
+    nav:has(button:not([hidden])) { position:sticky; }
+    nav:has(button:not([hidden])) .title { display:none; }
+    button:not([hidden]) { display:flex; align-items:center; gap:.8rem; justify-content:space-between; min-height:52px; width:100%; text-align:left; font-weight:650; color:var(--site-primary); cursor:pointer; }
+    button span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    button :global(svg) { flex:none; }
+    button[aria-expanded=true] :global(svg) { transform:rotate(180deg); }
+    button:not([hidden])[aria-expanded=false] + ol { display:none; }
+    button:not([hidden]) + ol { position:absolute; top:100%; width:100%; max-height:70dvh; padding:.75rem; background:white; border:1px solid var(--site-border); border-radius:0 0 .75rem .75rem; box-shadow:0 .7rem 1.5rem #17294a14; }
+    a { padding-block:.72rem; }
+    .track { margin:0; }
+  }
+  @media print { nav { display:none; } }
+</style>

@@ -1,0 +1,144 @@
+---
+title: "How I made 16 PNGs explain themselves"
+description: "Build a talking avatar from one image, give it a voice and make it react to its own narration. These are the prompts and checks I’d use to do it again."
+publishedAt: 2026-12-24
+cover: ../../assets/blog/miku-sheet.png
+alt: "A four-by-four sheet of Hatsune Miku showing sixteen different expressions"
+tags: [AI video generation, HyperFrames, AI audio generation, Codex, Character animation, Prompt engineering]
+invitation: "What would your character explain?"
+conversation: "Send me a clip or describe the bit you’re trying to animate. I’d love to see what you made, especially if you found a better way to get the voice and expressions to agree."
+contactSubject: "My talking avatar experiment"
+---
+
+import { Image } from "astro:assets";
+import CopyPrompt from "@/components/CopyPrompt.astro";
+import poster from "../../assets/blog/miku-poster.jpg";
+import sheet from "../../assets/blog/miku-sheet.png";
+
+I could’ve written a post explaining how I made an animated character narrate a video. Instead, I asked her to explain it herself.
+
+Somewhere around the 30-second mark, Hatsune Miku says “You changed my face?” three times. Listen to what happens to the last word each time. Then watch the same few seconds on mute.
+
+<figure>
+  <video controls playsinline preload="none" width="720" height="1280" poster={poster.src} aria-label="Miku explains how the reel was made">
+    <source src="/media/miku.mp4" type="video/mp4" />
+    <track kind="captions" src="/media/miku.vtt" srclang="en" label="English" />
+    <a href="/media/miku.mp4">Open the reel</a>
+  </video>
+  <figcaption>At 0:30 the delivery changes. At 0:43 she whispers, then tries to scare you. Those two moments use different controls.</figcaption>
+</figure>
+
+The first trick is a file swap. I chose a face for each reading and told HyperFrames when to show it. The second is a little bit of maths. The louder the recording gets, the further she can move. Her mouth never actually animates.
+
+That distinction saved me a lot of work. A shout can be delighted or furious. Volume alone can’t tell you which picture to pick, but it’s a perfectly useful way to decide how hard to bounce.
+
+## What you’ll need
+
+I used [Codex](https://openai.com/codex/) to write and run the code, [HyperFrames](https://github.com/heygen-com/hyperframes) to animate and render the video, an [image generator](https://developers.openai.com/api/docs/guides/image-generation) for the artwork and [Fish Audio](https://fish.audio/app/text-to-speech/) for the voice. You can follow along without writing JavaScript.
+
+Start with a new folder called `avatar-reel`. Open it as a project in Codex and enable **HyperFrames by HeyGen** in the plugin manager. The [HyperFrames setup guide](https://hyperframes.heygen.com/guides/skills) covers the alternative if you’re using a coding agent without the plugin.
+
+I used existing web credits for the voice. My Fish Audio API request failed even though the website showed 8,000 credits. The two balances are separate. For this walkthrough you can stay in the browser and skip the API key entirely. Check your available credits and choose artwork and a voice you can use for your intended purpose.
+
+**For a first run, try just the three readings of one sentence.** Once those work, extending the reel is mostly a matter of adding lines. The prompts below are cleaned-up versions of the instructions I’d give today. It took me three passes to get to the video above.
+
+## 1. Draw the same character sixteen times
+
+A sprite sheet is just a grid of pictures in one file. I used GPT Image 2.6 at high quality and asked for a 2048 × 2048 transparent PNG. Four pictures across and four down gives each one 512 × 512 pixels.
+
+<figure>
+  <Image src={sheet} alt="Miku’s sixteen expressions arranged in four rows, from excited at the top left to exhausted at the bottom right" widths={[360, 680, 1080, 1360]} sizes="(max-width: 728px) 90vw, 688px" />
+  <figcaption>My source sheet. Pick a feature like the chin and follow it across a row. If it jumps around, the character will jump every time you change expressions.</figcaption>
+</figure>
+
+Replace the character description in the first sentence or attach your own reference image. Paste this into your image generator.
+
+<CopyPrompt label="Image prompt" text={`Draw an original, friendly robot mechanic with a yellow scarf and round glasses. Use the same character design, outfit, colours, lighting and front-facing camera angle in every cell.
+
+Make one 2048 × 2048 PNG at high quality with a transparent background. Divide the canvas into an exact 4 × 4 grid of equal 512 × 512 cells. No visible grid lines, gutters, labels, numbers, text or shadows behind the character.
+
+Show the character from the chest up. Keep the eyes at the same height and the head the same size throughout. Leave space above the head. Keep hands and hair inside each cell. Let the torso reach the bottom edge of every cell.
+
+Use these expressions from left to right.
+Row 1 — excited, playful, amazed, smug
+Row 2 — sarcastic, startled, confused, embarrassed
+Row 3 — annoyed, panicked, dramatically angry, warm
+Row 4 — curious, thoughtful, sad, exhausted
+
+Make each emotion legible at phone size. Vary the eyebrows, mouth, eyes and hand gestures while keeping the body anchored.`} />
+
+Download the original file as `sheet.png` into your project folder. A screenshot loses the transparency. If you see a checkerboard, put a coloured background behind the PNG to check that the pattern isn’t baked into the image.
+
+## 2. Turn the grid into a folder of faces
+
+Give Codex the next prompt. The contact sheet it produces is a labelled preview of the cuts. Check it before you spend time on the narration.
+
+<CopyPrompt label="Codex setup and slicing prompt" text={`Work in this folder. Use HyperFrames by HeyGen. Check that Node, HyperFrames, FFmpeg, ffprobe and a browser for rendering are available. Set up missing project dependencies and run HyperFrames doctor. Keep the original sheet.png untouched. Do not purchase anything or use paid APIs.
+
+Inspect sheet.png. Verify the dimensions, transparency and 4 × 4 alignment. If the sheet is 2048 × 2048, crop sixteen 512 × 512 cells in row-major order, starting at the top left. For another square size divisible by four, use width divided by four. Flag uneven gutters, fake transparency or cropped faces before continuing.
+
+Save each full cell as a transparent PNG in assets/faces. Keep the common canvas size. Name them 01-excited.png through 16-exhausted.png in this order:
+excited, playful, amazed, smug, sarcastic, startled, confused, embarrassed, annoyed, panicked, dramatically-angry, warm, curious, thoughtful, sad, exhausted.
+
+Write expressions.json mapping each name to its relative path and crop coordinates. Reassemble the sixteen images and compare every RGBA pixel with the original. Make a labelled contact sheet on a contrasting background. Show me the preview and flag any character parts that cross a cell boundary.`} />
+
+The pixel check tells you whether the crops are lossless. It can pass even if a ponytail ends up in the next square. That’s what the visual check is for.
+
+## 3. Let the voice decide the timing
+
+In Fish Audio, open **Text to Speech**, pick a voice and select **Drama 3**. I used a voice labelled Hatsune Miku. You can use any voice that suits your character. Keep the voice and speed the same throughout this test.
+
+[Drama 3 accepts acting directions in square brackets](https://docs.fish.audio/features/text-to-speech/drama-3). Try this as one generation so you can hear the contrast.
+
+<CopyPrompt label="Fish Audio voice test" text={`[quiet, genuinely puzzled] You changed my face?
+[panicking] You changed my face?!
+[furious] You changed my face!
+[embarrassed, soft] Sorry.`} />
+
+Listen before you download. Can you tell which take is which with your eyes closed? If the second and third sound alike, try a different intention for the second line, such as “trying to stay calm while looking for a mirror”.
+
+Save your chosen take as `voice.mp3`. A WAV file works too. If you’re doing the short test, skip ahead to the [render prompt](#4-give-codex-the-audio-and-render-the-video).
+
+### For a complete reel
+
+Give Codex a topic and something concrete to show. For example, if you’re explaining duplicate detection, give it a tiny spreadsheet of made-up rows with one duplicate. Let the viewer spot the matching rows as the character finds them.
+
+<CopyPrompt label="Codex script prompt" text={`Write a 45–60 second vertical explainer about how a single image becomes an animated narrator. The narrator discovers how they were made. Write in conversational English for someone who has never edited a video. Use the files in this project as the demonstration.
+
+Open with “I have a confession. I’m a PNG.” Pull back to reveal the grid. Follow one cell into the folder of transparent files. Have the character say “You changed my face?” three times, puzzled, panicked and furious. Let them apologise. Show the matching images on the timeline. Contrast a whisper with a sudden “BOO!” to demonstrate audio-driven motion. End by bringing the sixteen images back together.
+
+Write script.txt with clean spoken words, narration.txt with short Drama 3 acting cues and a shot list. For each line give an expression key from expressions.json, a visible action and the phrase that triggers it. Make every action explain something. Avoid numbered slides, decorative headings and requests for likes or comments. Mark timing as provisional until I provide the audio. Give me text I can paste into Fish Audio in chunks of at most 500 characters, split at natural pauses.`} />
+
+Generate the chunks in order and save them as `voice-01.mp3`, `voice-02.mp3` and so on. Keep only your chosen takes in the folder. Remove the short test recording before you render the full version. I used three recordings. You can also [read my exact directed script](/media/miku-narration.txt) and try it with your own character. Each paragraph is a separate generation. Change the hair joke if you went with the robot, and replace the closing line with a link you actually have.
+
+<span id="render"></span>
+
+## 4. Give Codex the audio and render the video
+
+Here’s the prompt I’d keep handy. It works with the short voice test or the longer script. The short version gives you something useful to inspect in a few seconds of playback.
+
+<CopyPrompt label="HyperFrames production prompt" text={`Build the actual video in this project using HyperFrames. Read expressions.json, the PNGs, any shot list and script, and my chosen voice files. Use the existing recordings. Do not generate a replacement voice, use paid services or publish anything.
+
+1. Inspect the recordings with ffprobe. Join numbered clips in order, trimming only excess silence at the joins. Keep breaths and deliberate pauses. Transcribe locally or align the supplied script to the audio. Write a timeline with start and end seconds, spoken words, expression file and visual action for each beat. Check the repeated lines by listening to them separately.
+
+2. If this is just the voice test, map the four lines to confused, panicked, dramatically angry and embarrassed. Use the actual keys in the JSON. Keep “You changed my face?” in place while the acting cue, waveform and face change. If a full shot list exists, animate that instead. Use the real sheet and crops. Follow a single cursor through the actions. Avoid chapter slides.
+
+3. Build a 1080 × 1920 composition at 30 fps. Use the HyperFrames composition markup and a registered paused GSAP timeline. Keep the host at the bottom right. Extend the torso below the frame by more than the maximum bounce. Leave room for the face and captions. Switch the PNG at the start of each spoken line.
+
+4. Decode the isolated voice track to mono PCM. Calculate RMS loudness over each 1/30 second window, smooth adjacent values, normalize against a loud reference level across the whole recording and clamp to 0–1. Save those values. Drive upward movement from that level, starting at 25 pixels of lift. Use a smaller, slower bounce for quiet lines and a quicker one for excitement. Settle to rest in silence. Keep the whisper quieter than the shout. Use the saved values when seeking or rendering. Never drive movement from background music.
+
+5. Caption the actual words in short readable phrases. Remove acting directions from captions. Use a high-contrast background, keep text clear of hair and hands, and export captions.srt. Leave the voice clear. Use only audio I have provided or cleared.
+
+6. Run HyperFrames lint and layout inspection. Render a preview and inspect frames at the transitions and the highest bounce. Fix cropped faces, stray pixels, text collisions or drift. Export final.mp4 as H.264 with AAC audio, fast start, 1080 × 1920 at 30 fps. Verify both streams and duration with ffprobe. Keep the editable project and show me the output paths. If you cannot verify something, say what is left to check.`} />
+
+The loudness calculation is easier to picture than it sounds. At 30 frames per second, you get 30 little measurements for each second of speech. If the current value is 0.8 and the maximum lift is 25 pixels, that frame gets 20 pixels of lift. If you measure each line against its own loudest moment, a whisper can bounce just as high as a shout. Use the same reference for the whole recording.
+
+## What I’d check before sharing
+
+My first version looked like a comic book. In the second, Miku sat in the corner while I gave what was essentially a slide presentation. The most useful change in the third version was giving the cursor something to do. It selects her, cuts up the sheet and gets a little too close to her hair.
+
+Watch your export once with the sound off. Can you follow the selected square from the sheet to the character? Then listen without looking. Can you hear the difference between confusion and panic? Finally, pause on the biggest bounce. If you can see a straight line across the bottom of the torso, move the image lower and give it a little more room to travel.
+
+If a cut feels late, give Codex a timestamp and one change to make. For example, “At 0:30 the puzzled face appears halfway through the word ‘changed’. Move that swap to the start of ‘You’, leave the audio alone and show me the revised three seconds.” It’s much easier to judge a three-second fix than to sit through the whole thing after every edit.
+
+That’s also how I’d approach a second video. Keep the faces, the layout and the bit of code that measures the voice. Replace the script and the recording. Then spend your time deciding what the character should actually be showing us.

@@ -1,0 +1,74 @@
+---
+import { ChevronDown, Copy, Terminal } from "lucide-react";
+interface Props { label: string; text: string }
+const { label, text } = Astro.props;
+const id = `prompt-${crypto.randomUUID()}`;
+---
+<div class="prompt-block" data-copy-prompt>
+  <div class="prompt-header">
+    <strong><Terminal size={16} aria-hidden="true" />{label}</strong>
+    <button type="button" hidden data-copy aria-label={`Copy ${label}`}>
+      <Copy size={15} aria-hidden="true" /><span aria-live="polite">Copy</span>
+    </button>
+  </div>
+  <pre id={id} dir="ltr">{text.trim()}</pre>
+  <button type="button" hidden data-expand aria-controls={id} aria-expanded="false">
+    <span>Show full prompt</span><ChevronDown size={16} aria-hidden="true" />
+  </button>
+</div>
+<script>
+  for (const block of document.querySelectorAll<HTMLElement>("[data-copy-prompt]")) {
+    const copy = block.querySelector<HTMLButtonElement>("[data-copy]")!;
+    const toggle = block.querySelector<HTMLButtonElement>("[data-expand]")!;
+    const status = copy.querySelector("span")!;
+    const prompt = block.querySelector("pre")!;
+    const setExpanded = (expanded: boolean) => {
+      toggle.setAttribute("aria-expanded", String(expanded));
+      toggle.querySelector("span")!.textContent = expanded ? "Collapse prompt" : "Show full prompt";
+      block.toggleAttribute("data-collapsed", !expanded);
+    };
+
+    copy.hidden = false;
+    setExpanded(false);
+    new ResizeObserver(() => {
+      toggle.hidden = block.hasAttribute("data-collapsed") && prompt.scrollHeight <= prompt.clientHeight + 1;
+    }).observe(prompt);
+    toggle.addEventListener("click", () => {
+      const expand = block.hasAttribute("data-collapsed");
+      setExpanded(expand);
+      if (!expand && block.getBoundingClientRect().top < 70) block.scrollIntoView({block:"start"});
+    });
+
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(prompt.textContent ?? "");
+        status.textContent = "Copied";
+      } catch {
+        setExpanded(true);
+        const range = document.createRange();
+        range.selectNodeContents(prompt);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        status.textContent = "Selected — copy manually";
+      }
+      window.setTimeout(() => { status.textContent = "Copy"; }, 3000);
+    });
+  }
+</script>
+<style>
+  .prompt-block { margin:1.35rem 0; border:1px solid var(--site-border); border-radius:.8rem; background:var(--site-surface); scroll-margin-top:5rem; }
+  .prompt-header, strong, button:not([hidden]) { display:flex; align-items:center; gap:.5rem; }
+  .prompt-header { justify-content:space-between; padding:.25rem 1rem; border-bottom:1px solid var(--site-border); font-size:.87rem; }
+  strong :global(svg) { color:var(--site-muted-foreground); flex:none; }
+  button:not([hidden]) { min-height:44px; justify-content:center; color:var(--site-primary); font-size:.84rem; font-weight:620; cursor:pointer; }
+  button:hover { text-decoration:underline; text-underline-offset:.2em; }
+  pre { white-space:pre-wrap; overflow-wrap:anywhere; margin:.9rem 1rem; font: .92rem/1.6 ui-monospace, monospace; }
+  [data-expand] { width:100%; border-top:1px solid var(--site-border); }
+  [aria-expanded=true] :global(svg) { transform:rotate(180deg); }
+  @media screen {
+    [data-collapsed] pre { max-height:4lh; overflow:hidden; }
+    [data-collapsed]:has([data-expand]:not([hidden])) pre { mask-image:linear-gradient(black 65%, transparent); }
+  }
+  @media print { button { display:none !important; } }
+</style>

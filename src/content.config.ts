@@ -26,10 +26,16 @@ const work = defineCollection({
 });
 
 const blog = defineCollection({
-  loader: glob({ base: "./src/content/blog", pattern: "*.md" }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
+  loader: glob({ base: "./src/content/blog", pattern: "*.{md,mdx}" }),
+  schema: ({ image }) => z.object({
+    title: z.string().min(1),
+    description: z.string().min(1),
+    cover: image(),
+    alt: z.string().min(1),
+    tags: z.array(z.string().min(1)).min(1),
+    invitation: z.string().min(1),
+    conversation: z.string().min(1),
+    contactSubject: z.string().min(1).max(150),
     publishedAt: z.coerce.date(),
   }),
 });

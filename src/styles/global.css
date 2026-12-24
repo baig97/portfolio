@@ -39,11 +39,15 @@ body { background: var(--site-background); color: var(--site-foreground); }
 .brand-short { display:none; }
 .wordmark { display:inline-flex; align-items:center; min-height:44px; }
 .site-header nav a:last-child { color:var(--site-primary); font-weight:650; }
-@media (max-width: 550px) {
+@media (max-width: 640px) {
   .brand-full { display:none; }
   .brand-short { display:inline; }
   .site-header .header-inner { gap:0 .4rem; }
-  .site-header .header-inner nav { font-size:clamp(.76rem, 3.45vw, .875rem); gap:clamp(.5rem, 3vw, 1rem); flex-wrap:wrap; }
+  .site-header .header-inner nav { font-size:clamp(.75rem, 3.2vw, .875rem); gap:clamp(.4rem, 2vw, .8rem); flex-wrap:wrap; }
+}
+@media (max-width: 374px) {
+  .site-header .shell { width:calc(100% - 1rem); }
+  .site-header .header-inner nav { font-size:.7rem; gap:.38rem; }
 }
 .header-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 1rem; min-height: 3.75rem; }
 .wordmark { font-family: var(--display); font-size: 1.17rem; font-weight: 700; letter-spacing: -.035em; }

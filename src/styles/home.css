@@ -121,3 +121,12 @@
   .search-field { mask-image:linear-gradient(115deg, #0002, #0002 45%, #0009); }
 }
 @media(prefers-reduced-motion:reduce) { .search-field { display:none; } }
+
+@media (max-width: 389px) {
+  .masthead-links a + a svg { display:none; }
+}
+@media (max-width: 349px) {
+  .masthead-links { gap: .55rem; }
+  .masthead-links a:first-child { padding-inline: .55rem; }
+  .masthead-links svg { display:none; }
+}
