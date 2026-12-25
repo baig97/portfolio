@@ -1,0 +1,101 @@
+---
+title: "Running native ComfyUI locally at $0 idle GPU"
+description: "Keep the real ComfyUI interface on localhost while RunPod Serverless handles heavy GPUs on demand. The architecture, production bugs, and real 3D benchmark numbers."
+publishedAt: 2026-12-25
+cover: ../../assets/devlog/comfyui-runpod-pikachu-3d.png
+alt: "A knitted Pikachu plush photo beside front and rear renders of a 3D mesh generated through TRELLIS.2 on RunPod Serverless"
+tags: [ComfyUI, RunPod Serverless, GPU infrastructure, 3D generation, Python, Systems engineering]
+invitation: "How are you running heavy ComfyUI workflows?"
+conversation: "If you’re wrestling with cold starts, model storage or GPU pricing on serverless rigs, or you try the repo on your own workflows, I’d like to hear what held up and what broke."
+contactSubject: "ComfyUI on RunPod Serverless"
+---
+
+import { Image } from "astro:assets";
+import pikachu3d from "../../assets/devlog/comfyui-runpod-pikachu-3d.png";
+import architecture from "../../assets/devlog/comfyui-runpod-architecture.png";
+import gpuPools from "../../assets/devlog/comfyui-runpod-gpu-pools.png";
+import statusTimers from "../../assets/devlog/comfyui-runpod-status-timers.png";
+
+Modern ComfyUI workflows, especially 3D reconstruction and video pipelines, routinely need 14 GB of weights and 24 GB of VRAM just to get off the ground. If you don’t have a workstation GPU on your desk, the usual options are awkward: rent an always-on cloud pod that bills you while you edit nodes and search for models, or settle for a hosted web form that hides ComfyUI itself.
+
+I wanted the third option: the real, unmodified ComfyUI web interface running on `localhost:8188`, costing `$0` in GPU time while browsing models, wiring graphs and inspecting outputs, with RunPod Serverless GPUs waking up only when I click Run. The result is open source at [github.com/baig97/comfyui-serverless](https://github.com/baig97/comfyui-serverless).
+
+<figure>
+  <Image src={pikachu3d} alt="A knitted Pikachu plush photo beside front and rear renders of a 3D mesh generated through TRELLIS.2 on RunPod Serverless" widths={[360, 680, 1080, 1360]} sizes="(max-width: 728px) 90vw, 688px" />
+  <figcaption>A 185 KB input photo turned into a 48.27 MB, 9.47-million-face .glb mesh using ComfyUI’s official TRELLIS.2 workflow on RunPod Serverless. It finished in 2 minutes 48 seconds for roughly $0.062 of GPU compute.</figcaption>
+</figure>
+
+Splitting ComfyUI across a laptop and ephemeral GPUs works well, as long as you treat storage, streaming and cold starts as interface problems rather than background plumbing. The core proxy was the easy half. Making downloads, progress bars and timeouts feel like local ComfyUI is where the real edge cases showed up.
+
+## Splitting the UI from the GPU
+
+The local server is a lightweight Python `aiohttp` proxy that serves the official `comfyui-frontend-package` directly to `localhost:8188`. Nothing in the graph editor, custom-node UI loader or 3D mesh viewer is forked. Everything behind it is split into two remote paths: a RunPod Network Volume accessed over RunPod’s S3 API at zero GPU cost, and a RunPod Serverless endpoint (`min_workers = 0`) running headless ComfyUI `0.50.0` behind a custom worker handler.
+
+<figure>
+  <Image src={architecture} alt="Hand-drawn architecture diagram showing ComfyUI UI and Local Proxy on your laptop splitting into an orange on-demand Serverless GPU path for running jobs and streaming progress, and a green zero-GPU path reading models and finished 3D outputs directly from the Shared Network Disk" widths={[360, 680, 1080, 1360]} sizes="(max-width: 728px) 90vw, 688px" />
+  <figcaption>The two-path split: browsing models and opening finished outputs stays on the green disk path ($0 GPU), while clicking Run or Download wakes a GPU on the orange path and streams live progress back.</figcaption>
+</figure>
+
+Two early design decisions kept idle cost at zero and prevented silent state corruption:
+
+- **One-time introspection plus S3 live-patching.** The first time you connect an endpoint, a single `introspect` job boots headless ComfyUI on a worker, snapshots all 1,173 nodes and custom frontend JavaScript into `/runpod-volume/_meta/`, and shuts down. On my `EU-RO-1` endpoint, once the container image is cached, container boot takes 2.6 seconds and the introspection job itself takes 13.2 seconds (9.5 seconds to start headless ComfyUI `0.50.0` and 3.5 seconds to snapshot the nodes). Every local startup after that syncs `_meta/` over S3 in a couple of seconds without waking a GPU. Meanwhile, `metadata_sync.py` lists `/models/*` over S3 and live-patches the dropdown lists inside `/api/object_info`, so newly downloaded weights appear immediately.
+- **Disabling ComfyUI’s SQLite asset database (`--disable-assets`).** Newer versions of ComfyUI maintain a SQLite asset index. SQLite file locks are notoriously fragile across networked volumes and ephemeral workers that spin up and disappear independently. Passing `--disable-assets` inside the worker and storing run history in a small local SQLite database on the laptop avoids multi-worker lock corruption completely, while S3 handles model and output discovery.
+
+## Streaming progress without SSH or open ports
+
+Serverless workers don’t give you a persistent public WebSocket port back to the container, and nobody wants to stare at a static spinner for three minutes wondering whether a 3D mesh hung halfway through.
+
+The workaround relies on RunPod’s async generator workers and draining stream endpoint. Inside the container, `worker/handler.py` submits the prompt to headless ComfyUI on `127.0.0.1:8188`, attaches to ComfyUI’s internal loopback WebSocket, and `yield`s each event: `executing`, `progress`, `executed`, and size-capped JPEG/PNG preview frames.
+
+On the local side, `executor.py` fires `POST /run` and polls RunPod’s `GET /stream/{job_id}` every 0.5 seconds. Because `/stream` drains chunks as they are read, each yielded event gets rebroadcast straight onto ComfyUI’s native local WebSocket at `ws://127.0.0.1:8188/ws`. The browser doesn’t know the GPU is in another country: node highlights, step counters and live previews behave identically to a local install.
+
+One rule keeps the relay reliable: large outputs never touch the stream. When TRELLIS.2 writes a 48 MB `.glb` file, the worker leaves it on `/runpod-volume/output/`, yields only the filename metadata, and the local proxy serves `/api/view` directly from S3 when the browser asks to preview or download it.
+
+## Hijacking Missing Models straight to the volume
+
+The first real UX crack appeared when I imported ComfyUI’s official [TRELLIS.2 3D workflow](https://docs.comfy.org/tutorials/3d/trellis2). ComfyUI immediately flagged seven missing models totalling 14.16 GB (`birefnet`, `dino_v3`, `pixal3d`, `trellis_2`, `moge_2`, and the shape and texture VAEs). Clicking Download did what any normal web app does: the browser started saving gigabytes straight into local `~/Downloads`, where a remote RunPod worker can never read them.
+
+Digging into `comfyui-frontend-package` turned up a clean hook. ComfyUI’s native Missing Models panel checks for a desktop host bridge on `window.__comfyDesktop2` (`downloadModel`, `onDownloadProgress`, `pauseDownload`, `resumeDownload`, `cancelDownload`). If that object exists before the Vue app mounts, ComfyUI hands downloads off to the host instead of triggering browser file saves.
+
+So the local proxy injects a small synchronous script (`remote_host_bridge.js`) into `<head>` before ComfyUI boots. Clicking Download or Download All now calls the local proxy, which dispatches a `mode="download_model"` job to RunPod and relays byte progress over Server-Sent Events (`/api/remote/models/events`) straight into `window.__comfyDesktop2.onDownloadProgress`.
+
+Two fixes made that reliable in practice:
+
+1. **Skip ComfyUI boot during downloads.** A `download_model` job doesn’t need PyTorch or CUDA initialised. The worker bypasses headless ComfyUI entirely, pulls from Hugging Face straight into `/runpod-volume/models/` at data centre speed with HTTP `Range` `.part` resume, and the local proxy refreshes its S3 model cache *before* emitting `completed` so the missing-model badge clears immediately.
+2. **Patch ComfyUI 0.50’s newer loader nodes.** Even after all 14.16 GB landed on the volume, `birefnet.safetensors` and `moge_2_vitl_normal_fp16.safetensors` stayed flagged as missing. ComfyUI 0.50 introduced `LoadBackgroundRemovalModel` and `LoadMoGeModel`, whose target folders (`background_removal` and `geometry_estimation`) weren’t yet in our `/api/object_info` live-patch table. Adding those two entries cleared the warnings and unlocked the graph.
+
+## What broke on the 3D Pikachu run (and the GPU maths)
+
+Once all seven models sat on the volume, I ran the TRELLIS.2 workflow on the 185 KB knitted Pikachu photo. It took three runs to expose both a bug in my timeout logic and an uncomfortable truth about serverless GPU pricing.
+
+Early on, even choosing a GPU in the setup wizard had been misleading. RunPod’s raw catalogue mixes hourly and per-second figures and lists cards that don’t exist in your Network Volume’s data centre. Rebuilding Step 4 of the wizard to filter live Serverless pools by data centre (`EU-RO-1`), VRAM, stock level and normalised pricing made the actual options legible.
+
+<figure>
+  <Image src={gpuPools} alt="ComfyUI Remote Setup Wizard Step 4 showing compatible RunPod Serverless GPU pools in EU-RO-1 with VRAM, stock badges, and hourly and per-second pricing" widths={[360, 680, 1080, 1360]} sizes="(max-width: 728px) 90vw, 688px" />
+  <figcaption>Step 4 of the setup wizard after filtering RunPod’s live Serverless GPU pools against the Network Volume’s data centre (EU-RO-1).</figcaption>
+</figure>
+
+Here is what actually happened across the three real runs on the same Pikachu image:
+
+- **Run 1 — 16 GB `RTX 2000 Ada` (`AMPERE_16`, `$0.58/hr`):** The job waited `99.7s` in queue and cold start, then executed for `503.1s` (~8 minutes 23 seconds). Because my local 600-second timeout started counting the moment `POST /run` left the laptop, including the 100-second cold start, it fired at `602.8s` and cancelled the job roughly three seconds after ComfyUI had already written a 48.65 MB `ComfyUI_00001.glb` to disk. Active compute cost for those 503 seconds: roughly **`$0.081`**.
+- **Run 2 — 24 GB `RTX 4090` only (`ADA_24` pinned to `EU-RO-1`):** Sat `THROTTLED` for ten full minutes without getting a worker. Because RunPod Network Volumes are regional, your Serverless workers are pinned to that single data centre. Asking for one popular GPU pool in one region leaves you exposed whenever local capacity dips.
+- **Run 3 — Multi-pool (`ADA_24` + `AMPERE_24` + `ADA_32_PRO` → landed on 24 GB `RTX 4090`, `$1.34/hr`):** Completed cleanly in **`167.9s`** (~2 minutes 48 seconds), producing 14 outputs including the 48.27 MB `ComfyUI_00002.glb` (4.69 million vertices, 9.47 million faces) at the top of this post. Active compute cost: roughly **`$0.062`**.
+
+Those numbers flipped my initial intuition. The `$1.34/hr` RTX 4090 costs **2.3× more per hour** than the `$0.58/hr` RTX 2000 Ada, yet finished **3.0× faster** and came out **roughly 23% cheaper per 3D model** (`~$0.062` vs `~$0.081` in active GPU compute, excluding flat Network Volume storage and any idle keep-warm window). On a 14 GB multi-stage 3D pipeline, 24 GB of VRAM keeps the stages moving instead of thrashing on 16 GB.
+
+Cold starts also deserve an honest caveat. The very first time RunPod pulled our uncached worker image onto a fresh host, queue plus image pull took 482 seconds (~8 minutes). Slimming the Docker base from `cudnn-runtime` to `nvidia/cuda:12.8.1-base-ubuntu22.04` cut roughly 1.9 GB compressed of duplicate CUDA and cuDNN libraries that PyTorch `cu128` already bundles. Once an image is cached or a worker is warm, startup drops to around 12 seconds.
+
+<figure>
+  <Image src={statusTimers} alt="ComfyUI Remote Status modal showing connected endpoint summary and Serverless Timers card with Idle GPU Timer and Request Timeout controls" widths={[360, 680, 1080, 1360]} sizes="(max-width: 728px) 90vw, 688px" />
+  <figcaption>The status modal after Run 1 and Run 2: live Serverless Timers let you tune how long a warm GPU stays awake between prompts and how long heavy jobs can execute.</figcaption>
+</figure>
+
+Those three runs led directly to two guardrails in the interface. First, the local execution timeout now starts counting only once RunPod reports `IN_PROGRESS`, so queue delays never silently eat your inference budget (with a 1,200-second default for heavy 3D and video graphs). Second, the status modal exposes live controls for both **Request Timeout** and **Idle GPU Timer**. During an active session you can keep a warm worker around for a few minutes between tweaks, then let it scale straight back to zero when you step away.
+
+## What actually made serverless feel native
+
+Hourly GPU rate is a bad proxy for cost per output once VRAM headroom decides whether a workflow runs cleanly or stalls. Paying more per hour for a 24 GB card cut both the wait time and the bill, and selecting multiple compatible GPU pools in the volume’s region mattered more for reliability than chasing any single card.
+
+More broadly, separating a local interface from ephemeral cloud GPUs only feels native when every non-GPU action stays strictly off the GPU. Browsing models, inspecting nodes, downloading weights and opening 48 MB meshes should never wait for a CUDA context. When you *do* wake a worker, the interface should be honest about cold starts, pool availability and how long that GPU is staying warm.
+
+If you want to try it with your own ComfyUI workflows, the proxy, setup wizard and GitHub Actions worker image are all in [baig97/comfyui-serverless](https://github.com/baig97/comfyui-serverless).
