@@ -13,11 +13,11 @@ export async function getStaticPaths() {
 
 interface Props { post: CollectionEntry<"devlog"> }
 const { post } = Astro.props;
-const { title, description, publishedAt, tags, invitation, conversation, contactSubject, cover, alt } = post.data;
+const { title, description, publishedAt, tags, invitation, conversation, contactSubject, cover, alt, socialImage, socialAlt } = post.data;
 const { Content, headings } = await render(post);
 ---
 <Layout title={`${title} | Abdullah Baig`} description={description} post={post.data}
-  socialImage={{ src: cover, alt }}
+  socialImage={{ src: socialImage ?? cover, alt: socialAlt ?? alt }}
   inquiry={{ heading: invitation, note: conversation, subject: contactSubject }}>
   <div class="shell reading-layout">
     <DevlogOutline headings={headings} />

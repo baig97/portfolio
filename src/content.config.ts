@@ -32,6 +32,8 @@ const devlog = defineCollection({
     description: z.string().min(1),
     cover: image(),
     alt: z.string().min(1),
+    socialImage: image().optional(),
+    socialAlt: z.string().min(1).optional(),
     tags: z.array(z.string().min(1)).min(1),
     invitation: z.string().min(1),
     conversation: z.string().min(1),
