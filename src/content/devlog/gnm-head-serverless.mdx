@@ -1,0 +1,123 @@
+---
+title: "One 3-node GNM workflow and a 9-hour serverless detour"
+description: "I wanted to turn one portrait into a 3D Google GNM head mesh inside ComfyUI. Instead, I built a custom extension, patched Python 3.12 syntax for 3.11, and hardened every blind spot in my RunPod Serverless runner."
+publishedAt: 2026-12-27
+cover: ../../assets/devlog/gnm-mrbeast-3d.png
+alt: "A portrait photo of MrBeast beside front three-quarter and profile renders of the predicted 3D Google GNM v4 head mesh generated on RunPod Serverless"
+socialImage: ../../assets/devlog/gnm-head-og.png
+socialAlt: "One 3-node GNM workflow and a 9-hour serverless detour: devlog card showing a portrait photo flowing into a blue 3D Google GNM v4 head mesh"
+tags: [Google GNM, 3D head modeling, ComfyUI, RunPod Serverless, Python, Systems engineering]
+invitation: "Are you experimenting with Google GNM?"
+conversation: "If you’ve wired GNM into Blender, ComfyUI or a real-time rig, or fought similar serverless packaging bugs, I’d love to hear what you’re building with it."
+contactSubject: "Google GNM on ComfyUI Serverless"
+---
+
+import { Image } from "astro:assets";
+import gnmComparison from "../../assets/devlog/gnm-mrbeast-3d.png";
+import gnmWorkflow from "../../assets/devlog/gnm-workflow-graph.png";
+
+The plan sounded reasonable enough for a Sunday afternoon: feed one portrait photo into Google’s open-source [GNM v4 head model](https://github.com/google/GNM), run it on my [ComfyUI on RunPod Serverless](/devlogs/comfyui-serverless/) rig, and spin the 3D head around inside the browser. Three nodes. In and out.
+
+Instead, that three-node graph pulled me into a nine-hour detour. By the time the mesh finally showed up in the viewport, I had written a standalone ComfyUI extension, built an on-the-fly Python 3.12-to-3.11 syntax patcher, and landed eight commits (`+4,772 / -214` lines) fixing every blind spot in `comfyui-serverless` that only reveals itself once you try to develop custom nodes against ephemeral GPUs.
+
+The end result was worth it. On an RTX 4090, the first clean run turned a cropped photo of MrBeast into a 902.5 KB `.glb` head mesh with 17,821 vertices and 35,324 triangles in 74.5 seconds, including downloading the `vit_large` model weights to the Network Volume for the first time.
+
+<figure>
+  <Image src={gnmComparison} alt="A portrait photo of MrBeast beside front three-quarter and profile renders of the predicted 3D Google GNM v4 head mesh generated on RunPod Serverless" widths={[360, 680, 1080, 1360]} sizes="(max-width: 728px) 90vw, 688px" />
+  <figcaption>A single portrait converted into a 17,821-vertex, 35,324-triangle GNM v4 head mesh (902.5 KB GLB) on an RTX 4090. Compared with TRELLIS.2’s 48.27 MB, 9.47-million-face reconstruction, it is roughly 53× smaller and already parameterized for animation. Rendered from the exported GLB’s per-vertex region colors, hiding the uncolored outer cornea shell so the sculpted sclera and irises stay visible.</figcaption>
+</figure>
+
+## Why a parametric head beats a prettier statue
+
+Most image-to-3D models treat a human face the same way they treat a ceramic mug or a knitted plush: as a one-off shell of triangles. That works well for static props. It falls apart the moment you want the subject to blink, look left, or read a sentence aloud, because every output has completely different topology.
+
+Google’s [GNM (Generative aNthropometric Model)](https://github.com/google/GNM), released under Apache 2.0, fixes that at the representation level. Every prediction lands on the exact same anatomical mesh, complete with eyeballs, upper and lower teeth, gums, and an articulated tongue. More importantly, it keeps identity (253 parameters), expression (383 parameters), and four-joint pose and gaze in separate, orthogonal spaces.
+
+Around that mesh sits a compact perception stack: GLR predicts 729 dense facial and intraoral landmarks, GMR regresses 3D identity, expression, and pose straight from one cropped image, and a lightweight mapper turns those expression coefficients into 68 standard OpenXR blendshapes.
+
+That separation is what makes GNM interesting for more than static capture. You can transfer motion between identities, edit expressions without drifting who the person looks like, render clean normal and depth guides for video models, or feed automatic image-to-3D talking-avatar pipelines. My [earlier 16-PNG avatar experiment](/devlogs/talking-avatar/) got surprisingly far with sprite swaps and audio-driven bounce, but a fixed parametric skull puts the whole range of facial performance under direct numerical control.
+
+## Why I wrote a thin node instead of using a bigger wrapper
+
+The shortcut on paper was `PGCRT/CRT-Nodes`, which already wraps Google’s GNM v4 stack for ComfyUI. Reading its source before deploying saved me a much messier afternoon, because serverless containers punish casual assumptions that local desktops forgive.
+
+First, its `requirements.txt` pulled in heavy, unrelated packages like `ultralytics`, `openai-whisper`, `faster-whisper`, and `omnivoice` just to run a head regressor. Second, its `install.py` ran `pip install --no-deps` without a `--target`, which meant `gnm` landed on the container’s ephemeral disk instead of the RunPod Network Volume, while model weights defaulted to ephemeral `ComfyUI/models/gnm/`. On a worker that scales back to zero when idle, both disappear after every session. Finally, its all-in-one node wrote a `.glb` to disk without exposing a `FILE_3D_GLB` or `MESH` socket, so ComfyUI `0.50.0`’s built-in `Save3DAdvanced` viewport could not preview the result inline.
+
+So I built a small, self-contained extension called `comfyui-gnm-avatar` with one node: `GNMImageToHead`. It accepts an `IMAGE`, resolves weights persistently to `/runpod-volume/models/gnm` (falling back to `ComfyUI/models/gnm` on local installs), and avoids leaking any GNM-specific paths into `comfyui-serverless`. One small detail makes the 3D preview behave immediately: GNM predicts in OpenCV camera space (`+Y` down, `+Z` forward), whereas glTF and Three.js expect Y-up (`+Y` up, `+Z` toward the viewer). Scaling by `(1, -1, -1)` is a proper 180-degree rotation around the X axis, so it flips the head upright while preserving triangle winding order, and centering the bounding box puts it right at the orbit target.
+
+The node outputs three sockets:
+
+- `model_3d` (`FILE_3D_GLB`) feeds straight into `Save3DAdvanced` for the same interactive 3D viewport I used with TRELLIS.2.
+- `mesh` (`MESH`) stays compatible with ComfyUI’s native 3D post-processing nodes.
+- `params_json` (`STRING`) preserves the identity, expression, joint rotations, translation, and camera intrinsics for downstream animation nodes.
+
+<figure>
+  <Image src={gnmWorkflow} alt="ComfyUI canvas showing the three-node GNM workflow: LoadImage connected to GNMImageToHead connected to Save3DAdvanced" widths={[360, 680, 1080, 1360]} sizes="(max-width: 728px) 90vw, 688px" />
+  <figcaption>The finished graph: LoadImage, GNMImageToHead, and Save3DAdvanced. Keeping the canvas this simple meant pushing every packaging and persistence edge case into the right layer.</figcaption>
+</figure>
+
+## How one local extension exposed every blind spot in the runner
+
+Writing `comfyui-gnm-avatar` was the calm part. Deploying it onto RunPod turned into a chain reaction where solving one friction immediately uncovered the next.
+
+### Stale local state looks a lot like a working app
+
+Before pushing the new node, I deleted my old RunPod volume and endpoint to verify a clean setup from scratch. Instead of offering the setup wizard, the local proxy fired 16 consecutive `AccessDenied` S3 warnings for a deleted bucket (`vg88giqx9d`), then cheerfully opened the old ComfyUI canvas anyway.
+
+The takeaway was simple: caching metadata locally is what keeps idle GPU cost at zero, but a local cache needs a sanity check against reality. The proxy now compares cached deployment IDs against live RunPod state on startup and opens a selective *Deployment Mismatch Detected* dialog when they diverge. It clears only the stale volume, endpoint, and `_meta/` snapshot while keeping API keys, S3 credentials, and workflows untouched.
+
+### Cold starts and execution need separate clocks
+
+Once the clean volume existed, initial node introspection hit a frustrating cliffhanger. Step 5 timed out with `Introspect job did not complete within 360s (status=IN_PROGRESS)` right while a worker was actively chewing through the job (`delayTime: 359040`). Worse, the raw error gave no hint whether to retry, sync, or hit *Purge Queue*.
+
+When you wait in a serverless queue, a single wall-clock timer lies to you. Raising the introspection timeout to 600 seconds and separating cold-start wait from active execution fixed the false alarm. Pairing it with structured `error_kind` recovery cards turned a dead-end traceback into actionable advice, including telling you explicitly *not* to purge a worker that is actively finishing up.
+
+### Fast iteration demands deterministic packaging and pinned images
+
+Next came the problem of actually deploying `comfyui-gnm-avatar` without pushing to GitHub after every three-line tweak. First, I made a small generic fix in `worker/handler.py` so any pack’s `install.py` runs with `PIP_TARGET` pointing at `/runpod-volume/runtime/site-packages` and `PIP_CONSTRAINT` protecting baked PyTorch, CUDA, and NumPy packages.
+
+Then I added a `local_extensions/` folder to `comfyui-serverless`. Rather than babysitting a fragile file watcher, the sync path builds a deterministic `.zip` (normalized timestamps and file modes, skipping `.git` and `__pycache__`), hashes it with SHA-256, and records that hash in `.comfyui_remote_pack.json` on the volume. One command (`comfyui-remote nodes push`) or a click in the UI stages the archive over S3 and updates only what genuinely changed.
+
+Shipping that workflow immediately exposed a quieter trap. GitHub Actions keeps rebuilding `ghcr.io/baig97/comfyui-remote-worker:latest`, which means long-lived RunPod endpoints silently drift behind the newest image with no warning. Adding `image_check.py` to query GHCR manifest digests live solved both sides of that problem: new endpoints auto-pin to `@sha256:...`, and existing endpoints get an in-place Rolling Update flow that preserves the endpoint ID, volume, models, GPU pools, and timers.
+
+### The two-line flag error that ended blind waits
+
+With local sync and image updates wired up, extension installs hit a loop: `Dependency installation failed (exit code 2)` before a single package installed. The culprit inside `worker/handler.py` was gloriously small. I had passed pip’s `--upgrade-strategy only-if-needed` flag to `uv pip install`, and `uv` rejected the unrecognized flag immediately.
+
+Deleting those two lines cleared the install bug, and cleaning up the aftermath paid for itself. Fresh packs now roll back cleanly on failure (with a one-hour sweep for abandoned upload zips), optional local extensions live in their own dialog separate from bootstrap, and failed installs surface their actual log tails instead of a bare exit code.
+
+Seeing how unhelpful a silent spinner had been pushed me to finish the observability layer. Rolling updates and remote installs now write to an atomic `active_ops.json` store (`comfyui_remote/operations.py`), stream `op_id`-scoped install logs over HTTP 202 async polling so unrelated ComfyUI WebSocket chatter never contaminates the console, and automatically re-attach to RunPod after a local server restart via `resume_active_ops()`. For worker rollouts, comparing each worker’s `startedAt` timestamp against the rollout start lets the UI trace `draining_old_workers`, `pulling_image`, `waiting_for_gpu`, and `settled` in real time. A new `tests/test_operations.py` suite brought the runner to 58 passing pytest tests (plus a clean `node --check` on `setup_wizard.js`).
+
+## The final ambush: Python 3.12 syntax hiding inside a 3.11 worker
+
+With the entire serverless runner finally behaving itself, I hit Run on the three-node GNM workflow. It crashed in 0.46 seconds. I retried. It crashed in 0.60 seconds:
+
+```text
+ImportError: google-gnm is not installed. Run `python install.py` inside comfyui-gnm-avatar to install it with --no-deps.
+```
+
+Two details had teamed up quietly. First, `google-gnm` declares `requires-python >=3.12` in `pyproject.toml`, while my RunPod worker image runs Python 3.11. `pip` refused the install, and because the worker only logged a warning when `install.py` exited non-zero, the extension appeared installed while its core dependency was missing.
+
+Second, even after bypassing the version check, `google-gnm` genuinely used two Python 3.12 features: `typing.override` in two files (`iterative_detector.py` and `animation_signal_postprocessor.py`) and PEP 695 generic headers (`def take[ArrayT: Any](...)`) in five files, including `gnm_common.py`, which the core model imports immediately.
+
+Instead of pausing to rebuild the base Docker image around Python 3.12, I kept the compatibility layer contained inside `comfyui-gnm-avatar`:
+
+- `install.py` passes `--no-deps --ignore-requires-python` (so `tensorflow`, `notebook`, and `ipywidgets` stay out too) and runs an idempotent regex rewrite turning PEP 695 generic headers into equivalent `TypeVar` declarations whenever `sys.version_info < (3, 12)`. On Python 3.12 or newer, it does nothing.
+- `nodes.py` shims `typing.override` from `typing_extensions.override` on Python `< 3.12`.
+- If `import gnm` still fails at execution time, `nodes.py` retries `install.py` once and surfaces the real exception instead of masking it behind a generic hint.
+
+In a clean Python 3.11 test venv, all five patched files compiled and every module in the inference chain imported cleanly. On the next RunPod execution, the workflow stayed alive past the first second, downloaded the `vit_large` weights to the Network Volume, and dropped the 902.5 KB 3D head straight into `Save3DAdvanced` 74.5 seconds later.
+
+## What this actually unlocks
+
+Getting a thin extension running cleanly on an honest serverless rig was really just the price of admission. The more interesting part starts now that a predictable, Apache 2.0 parametric head sits right inside the graph.
+
+The most obvious next leap is an automatic image-to-3D talking-avatar pipeline. Instead of asking a diffusion model to hallucinate consistent facial geometry frame after frame, you solve for a subject’s head once from a single portrait, lock the identity in place, and let speech audio or a reference clip drive only expression, jaw motion, gaze, and tongue articulation. That separation makes lips, blinks, and head turns far easier to steer and edit after the fact, and it takes only a few hundred kilobytes of geometry rather than tens of megabytes of raw mesh.
+
+The same pipeline reaches well beyond video explainers. Because GNM maps straight onto standard OpenXR blendshapes, the coefficients coming out of a portrait or video clip do not have to stay trapped on Google’s blue mannequin. They can drive stylized VR avatars, custom Blender characters, or Unreal Engine rigs like MetaHumans through a shared facial contract instead of bespoke retargeting per character. For indie game teams or solo creators, that turns an ordinary webcam or reference take into usable NPC facial performance capture without locking the pipeline to a proprietary SDK or studio headset.
+
+Even if you never export a mesh to a game engine, a stable 3D head is valuable upstream of generative video. Rendering aligned depth, normals, and head-pose passes from the same anatomical scaffold gives video models something rigid to hang a camera turn or a subtle smirk on, rather than hoping a 2D prompt holds a face together across cuts.
+
+If you want to try it out yourself, the extension lives at [github.com/baig97/comfyui-gnm-avatar](https://github.com/baig97/comfyui-gnm-avatar), and you can grab the [starter workflow JSON directly](https://github.com/baig97/comfyui-gnm-avatar/blob/main/workflows/gnm_image_to_head_workflow.json). Right now it is intentionally a simple three-node starter graph, just enough to turn a portrait into an interactive 3D head mesh on ComfyUI (or RunPod Serverless via [comfyui-serverless](https://github.com/baig97/comfyui-serverless)). As I push it further, it will likely grow into more application-oriented workflows, such as exporting OpenXR facial blendshapes and animation-ready rigs.
+
+That is the sandbox I want to keep exploring next: wiring audio and video expression driving onto `params_json`, testing OpenXR retargeting on real characters, and seeing how close a single portrait can get to a convincing 3D talking avatar on demand. No strict schedule yet, though there is a decent chance some loot worth a scoop drops out of the next round of experiments.
