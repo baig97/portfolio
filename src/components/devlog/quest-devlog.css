@@ -1,0 +1,157 @@
+.qd-stage {
+  --qd-bg: #141312;
+  --qd-card: #1b1a18;
+  --qd-raised: #24221f;
+  --qd-fg: #ece7df;
+  --qd-muted: #a49c91;
+  --qd-border: #2e2b27;
+  --qd-primary: #d0a65e;
+  --qd-primary-fg: #17140f;
+  --qd-success: #7ea88e;
+  --qd-primary-soft: rgba(208, 166, 94, 0.16);
+  --qd-destructive: #c46c5e;
+  background: var(--qd-bg);
+  color: var(--qd-fg);
+  border: 1px solid var(--qd-border);
+  border-radius: 1rem;
+  font-family: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  overflow: hidden;
+  transition: background-color 260ms ease, border-color 260ms ease, color 260ms ease;
+  box-shadow: 0 14px 40px -24px rgba(20, 19, 18, 0.42);
+}
+
+.qd-stage button {
+  cursor: pointer;
+}
+
+.qd-stage button:focus-visible {
+  outline: 2px solid var(--qd-primary);
+  outline-offset: 2px;
+}
+
+@keyframes qdSealDraw {
+  from {
+    stroke-dashoffset: 100;
+    opacity: 0.35;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes qdSealDot {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.qd-seal-path {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: qdSealDraw 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.qd-seal-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: qdSealDot 260ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+@keyframes qdInkWave {
+  0% {
+    transform: scale(0.05);
+    opacity: 0.65;
+  }
+  55% {
+    opacity: 0.34;
+  }
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+.qd-ink-wave {
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  border-radius: 9999px;
+  pointer-events: none;
+  transform-origin: center;
+  will-change: transform, opacity;
+  animation: qdInkWave 640ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes qdXpPop {
+  0% {
+    transform: translateY(4px) scale(0.92);
+    opacity: 0;
+  }
+  25% {
+    transform: translateY(-2px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-18px) scale(1);
+    opacity: 0;
+  }
+}
+
+.qd-xp-pop {
+  animation: qdXpPop 780ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+}
+
+@keyframes qdChestShake {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  20% { transform: rotate(-4deg) scale(1.06); }
+  45% { transform: rotate(4deg) scale(1.08); }
+  70% { transform: rotate(-2deg) scale(1.04); }
+}
+
+@keyframes qdLidFlip {
+  0% { transform: scaleY(1) translateY(0); }
+  40% { transform: scaleY(-0.55) translateY(-1.5px); }
+  100% { transform: scaleY(-0.35) translateY(-2px); }
+}
+
+@keyframes qdSparkPop {
+  0% { transform: translateY(4px) scale(0.5); opacity: 0; }
+  35% { opacity: 1; }
+  100% { transform: translateY(-5px) scale(1.1); opacity: 0; }
+}
+
+.qd-chest-open {
+  animation: qdChestShake 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.qd-lid-open {
+  transform: scaleY(-0.35) translateY(-2px);
+  animation: qdLidFlip 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.qd-sparks-pop {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: qdSparkPop 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qd-seal-path,
+  .qd-seal-dot,
+  .qd-ink-wave,
+  .qd-xp-pop,
+  .qd-chest-open,
+  .qd-lid-open,
+  .qd-sparks-pop {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
+  }
+}

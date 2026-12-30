@@ -1,0 +1,114 @@
+---
+title: "I missed logging into a 4X game just to do daily quests, so I built one for real life"
+description: "Why we stay consistent with game quests and neglect our own goals, and the interactive story of building a calm, offline-first daily companion across 52 prompts and three days."
+publishedAt: 2026-12-30
+cover: ../../assets/devlog/quest-app-cover.png
+alt: "Three-panel Quest App visual overview showing daily quest tracking cells, six geometric class seals, and an opening heirloom reward chest with Level 3 progress"
+socialImage: ../../assets/devlog/quest-app-og.png
+socialAlt: "Daily quests for real life: devlog card for Quest App showing the Hearth Compass icon leading into the six class seals and private beta badge"
+tags: [Product design, PWA, Gamification, TanStack Start, Local-first, Antigravity]
+invitation: "Want to try Quest App in private beta?"
+conversation: "Quest App is not publicly launched yet and is currently in private beta. If you would like early access to try it yourself, or want to trade notes on calm accountability tools and interactive devlogs, send me a message below."
+contactSubject: "Quest App private beta"
+---
+
+import { Image } from "astro:assets";
+import heroDesk from "../../assets/devlog/quest-app-hero.png";
+import beforeDesk from "../../assets/devlog/quest-app-before.png";
+import dialogsShot from "../../assets/devlog/quest-app-dialogs.png";
+import levelUpShot from "../../assets/devlog/quest-app-levelup.png";
+import reviewShot from "../../assets/devlog/quest-app-review.png";
+import TrackingShapesDemo from "../../components/devlog/TrackingShapesDemo.tsx";
+import SafePassBeforeAfter from "../../components/devlog/SafePassBeforeAfter.tsx";
+import ClassShowcase from "../../components/devlog/ClassShowcase.tsx";
+import SoundLabMini from "../../components/devlog/SoundLabMini.tsx";
+
+There was a 4X strategy game I used to play that had daily quests. The funny part was never the quests themselves. It was watching people log in just to clear them. Some hung around in alliance chat talking about their day. Others sat quietly in a corner checking boxes in silence, each in their own way.
+
+Then look at real life. At some point, there is hardly anyone holding us accountable. When a game gives us small daily tasks, visible progress, and a quiet reason to show up, we stay far more consistent than we ever do for our own goals. That feels like a quiet tragedy.
+
+So I opened Antigravity and built **Quest App**: a calm, offline-first daily companion with TanStack Start (SPA mode), Tailwind CSS, shadcn/ui, and Dexie.js. It took three days and **52 prompts** to go from a blank repo to something I actually wanted to open every morning. Getting a working version took minutes. Making it feel alive took everything after that.
+
+<figure>
+  <Image src={heroDesk} alt="Quest App Today screen on desktop showing grouped daily quests, the activity chest rail, and active work plaques" widths={[360, 680, 1080, 1360]} sizes="(max-width: 728px) 90vw, 688px" />
+  <figcaption>Where it landed: calm habits on the left, three focused work slots on the right.</figcaption>
+</figure>
+
+## Real life is not one checklist
+
+The first crack showed up almost immediately. Real life has habits like drinking water alongside messy work tasks that take three days. Dumping both into one list kills the calm of a daily check-in.
+
+Borrowing deployment slots from 4X games kept the app from turning into Trello:
+
+- **Daily quests** drive your daily score, activity chests, and streak. They reward showing up.
+- **Work orders** sit in a backlog with a **hard cap of three Active Slots** on Today. They grant **XP only**, so a frantic workday never fakes your habit streak.
+- **Weekly and monthly reviews** wrap both instead of creating duplicate goals, unlocking on Sunday and the day before month-end.
+
+Even daily quests refused to stay plain checkboxes. Four glasses of water, thirty bicep curls, and five daily prayers all want a different rhythm. Turn your sound up and click through the three shapes Quest App ended up with:
+
+<TrackingShapesDemo client:visible />
+
+Notice how each tap climbs gently in pitch as you get closer to finishing. It turns a boring counter into something small you actually look forward to tapping.
+
+## When "clean" still felt boring
+
+Once the mechanics clicked, I brought in **Impeccable** to polish the UI. The first pass cleaned up contrast, font sizes, spacing, and rough copy. Then I opened the app in the browser and hated it.
+
+> "We didn't think about the design from the first principles. Instead we just applied small, safe changes to what we already had, and it still feels very unoriginal."
+
+It was technically neat and emotionally flat. So I used Impeccable's **Overdrive** skill to throw out the safe patches and rethink the room from scratch as **Cartographer's Desk**: warm charcoal-slate stone, inlaid brass work plaques, and one restrained control ladder (**Stone, Gold, Sage**).
+
+Drag the divider below to compare the early safe pass with the rebuild, then flip the color toggle to see why quarantining custom quest hues calmed the entire screen:
+
+<SafePassBeforeAfter client:visible beforeSrc={beforeDesk.src} afterSrc={heroDesk.src} />
+
+## Six classes, zero freezes
+
+I wanted onboarding to feel like picking a character before a campaign, not filling out a settings form. That meant six classes, each with its own palette, geometric seal, motto, rank ladder, and recorded Foley sourced from `soundcn` (**49 CC0 clips** embedded right into the app so everything plays offline).
+
+My first two tries at the switching animation hitched awkwardly right in the middle of the circle wipe. Digging into the audio package turned up a hilarious culprit: the sound library was rendering stereo DSP buffers **synchronously on the main thread** at the exact millisecond the browser tried to snapshot the screen for a radial View Transition.
+
+Throwing both out for a snapshot-free GPU ink-wave wash and pre-decoded Foley fixed it completely. Click around and hear all six live:
+
+<ClassShowcase client:visible />
+
+## The promotion that sounded like game over
+
+With the app finally feeling like it had a pulse, I set up a small Storybook sandbox so I could test rewards without grinding unlocks, clicked **Rank-Up**, and laughed out loud.
+
+My big promotion sounded like a game-over jingle.
+
+Measuring the clip's pitch contour caught the prank: three `soundcn` clips labeled as celebrations were literally **falling notes** (`F5 -> E4 -> D4`). Stripping promotions down to one pure ascending major voice (and giving the four daily chests their own escalating unlock Foley) finally made leveling up feel earned.
+
+<figure>
+  <Image src={levelUpShot} alt="Full-bleed Steward Level 3 promotion stage showing the starburst seal, Keeper to Hearthhand text, and beveled rank progress bar" widths={[360, 680, 1080, 1360]} sizes="(max-width: 728px) 90vw, 688px" />
+  <figcaption>Level-Up moved off nested modal boxes onto its own full-bleed stage.</figcaption>
+</figure>
+
+Try the sound lab below to hear the difference and crack open all four daily chest tiers:
+
+<SoundLabMini client:visible />
+
+## Letting the details catch up to the vibe
+
+The last stretch was mostly honesty checks. Whenever a dialog still felt like a web form, it got reworked until it belonged to the same world: a pinned 1:1 live preview right inside **Quest Forge**, a brass pencil badge on the emblem instead of a text link, and a playable chime chip.
+
+<figure>
+  <Image src={dialogsShot} alt="Side-by-side desktop folio and mobile bottom sheet views of Quest Forge showing the pinned live preview, Realm icon tiles, and Ritual chips" widths={[360, 680, 1080, 1360]} sizes="(max-width: 728px) 90vw, 688px" />
+  <figcaption>One editor across screen sizes: desktop slate folio and swipeable mobile bottom sheet.</figcaption>
+</figure>
+
+<figure>
+  <Image src={reviewShot} alt="Weekly Review screen showing expanded per-item consistency bars for 5 Daily Prayers" widths={[360, 680, 1080, 1360]} sizes="(max-width: 728px) 90vw, 688px" />
+  <figcaption>Weekly Review rolls daily quests and checklist breakdowns together every Sunday.</figcaption>
+</figure>
+
+I also cut every lingering tell that broke the spell: a `"0-day streak"` preview shown to brand-new users before Day 1, and all **58 em and en dashes** hiding in the copy. Under the hood, Quest App ships as a self-hosted, offline-first PWA that checks for updates silently without polling the server.
+
+## What stuck with me
+
+An agent can give you a compiling app in an afternoon. That part is easy now.
+
+What actually made Quest App feel like mine was **refusing to stop at the first safe version**. Almost every real jump happened right after noticing something that worked on paper but felt flat in my hands: a neat dashboard with zero personality, a radial animation that froze mid-breath, or a celebration that sounded like losing.
+
+Right now Quest App is strictly single-player, local-first, and in **private beta**. Next, I want to figure out whether quiet, opt-in presence (the part that kept people chatting in that 4X alliance) can stay just as calm as sitting in a corner checking off your dailies. If you want to try it early, send me a message below.
