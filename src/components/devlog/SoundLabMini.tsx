@@ -82,6 +82,7 @@ function ChestSvg({
   tier: 1 | 2 | 3 | 4;
   opening: boolean;
 }) {
+  // Exact 1:1 geometry from quest-app/src/components/daily/RewardChest.tsx
   const lidY = tier === 1 ? 16 : tier === 2 ? 15 : tier === 3 ? 13.5 : 12;
   const bodyTop = 18;
   const bodyH = 14;
@@ -97,27 +98,32 @@ function ChestSvg({
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className={`h-9 w-9 overflow-visible ${opening ? "qd-chest-open" : ""}`}
+      className={`h-10 w-10 shrink-0 overflow-visible ${opening ? "qd-chest-open" : ""}`}
     >
+      {/* Warm inner glow visible only when the chest opens */}
       {opening && (
-        <>
-          <ellipse
-            cx="18"
-            cy={bodyTop + 1}
-            rx={chestW / 2 - 2}
-            ry={4.5}
-            fill="var(--qd-primary)"
-            fillOpacity={0.45}
-            stroke="none"
-          />
-          <g stroke="var(--qd-primary)" strokeWidth={1.5} className="qd-sparks-pop">
-            <path d="M18 9 L18 3.5" />
-            <path d="M11 11 L7.5 6.5" />
-            <path d="M25 11 L28.5 6.5" />
-          </g>
-        </>
+        <ellipse
+          cx="18"
+          cy={bodyTop + 1}
+          rx={chestW / 2 - 2}
+          ry={5.5}
+          fill="var(--qd-primary)"
+          fillOpacity={0.52}
+          stroke="none"
+          className="qd-glow-bloom"
+        />
       )}
 
+      {/* Spark lines popping out during opening */}
+      {opening && (
+        <g stroke="var(--qd-primary)" strokeWidth={1.5} className="qd-sparks-pop">
+          <path d="M18 9 L18 3.5" />
+          <path d="M11 11 L7.5 6.5" />
+          <path d="M25 11 L28.5 6.5" />
+        </g>
+      )}
+
+      {/* Chest base body */}
       <rect
         x={chestLeft}
         y={bodyTop}
@@ -125,16 +131,24 @@ function ChestSvg({
         height={bodyH}
         rx={2.5}
         fill={opening ? "var(--qd-primary)" : "currentColor"}
-        fillOpacity={opening ? 0.18 : 0.06}
+        fillOpacity={opening ? 0.16 : 0.06}
       />
 
+      {/* Progressive vertical strapping for tiers 2, 3, 4 */}
       {tier >= 2 && (
         <>
           <line x1={chestLeft + 5} y1={bodyTop} x2={chestLeft + 5} y2={bodyTop + bodyH} opacity={0.55} />
-          <line x1={chestLeft + chestW - 5} y1={bodyTop} x2={chestLeft + chestW - 5} y2={bodyTop + bodyH} opacity={0.55} />
+          <line
+            x1={chestLeft + chestW - 5}
+            y1={bodyTop}
+            x2={chestLeft + chestW - 5}
+            y2={bodyTop + bodyH}
+            opacity={0.55}
+          />
         </>
       )}
 
+      {/* Corner studs for Warden Crate (tier 3) and Daily Chest (tier 4) */}
       {tier >= 3 && (
         <g fill="currentColor" stroke="none" opacity={0.65}>
           <circle cx={chestLeft + 2.5} cy={bodyTop + bodyH - 2.5} r={0.9} />
@@ -142,54 +156,88 @@ function ChestSvg({
         </g>
       )}
 
+      {/* Center clasp / keyhole medallion */}
       {tier === 4 ? (
         <g>
           <polygon
             points="18,17 21.5,21 18,25 14.5,21"
-            fill="var(--qd-primary)"
-            fillOpacity={opening ? 0.55 : 0.25}
+            fill={opening ? "var(--qd-primary)" : "var(--qd-card)"}
+            fillOpacity={opening ? 0.38 : 0.9}
           />
           <circle cx="18" cy="21" r="1.15" fill="currentColor" stroke="none" />
         </g>
+      ) : tier === 3 ? (
+        <rect
+          x="15.75"
+          y="16.75"
+          width="4.5"
+          height="5.5"
+          rx="1.2"
+          fill={opening ? "var(--qd-primary)" : "var(--qd-card)"}
+          fillOpacity={opening ? 0.35 : 0.85}
+        />
       ) : (
-        <rect x="16.2" y="17" width="3.6" height="4.4" rx="1" fill="var(--qd-card)" />
+        <rect
+          x="16.2"
+          y="17"
+          width="3.6"
+          height="4.4"
+          rx="1"
+          fill={opening ? "var(--qd-primary)" : "var(--qd-card)"}
+          fillOpacity={opening ? 0.35 : 0.85}
+        />
       )}
 
+      {/* Hinged lid (pivots along top edge of body) */}
       <g
         style={{ transformOrigin: `18px ${bodyTop}px` }}
-        className={opening ? "qd-lid-open" : undefined}
+        className={`transition-transform duration-300 ${opening ? "qd-lid-open" : ""}`}
       >
         {tier === 1 && (
           <path
             d={`M${chestLeft} ${bodyTop} L${chestLeft + 1.5} ${lidY - 3} Q18 ${lidY - 5.5} ${chestLeft + chestW - 1.5} ${lidY - 3} L${chestLeft + chestW} ${bodyTop} Z`}
-            fill="currentColor"
-            fillOpacity={0.1}
+            fill={opening ? "var(--qd-primary)" : "currentColor"}
+            fillOpacity={opening ? 0.24 : 0.09}
           />
         )}
         {tier === 2 && (
-          <path
-            d={`M${chestLeft} ${bodyTop} L${chestLeft} ${lidY - 2} Q18 ${lidY - 6} ${chestLeft + chestW} ${lidY - 2} L${chestLeft + chestW} ${bodyTop} Z`}
-            fill="currentColor"
-            fillOpacity={0.12}
-          />
+          <>
+            <path
+              d={`M${chestLeft} ${bodyTop} L${chestLeft} ${lidY - 2} Q18 ${lidY - 6} ${chestLeft + chestW} ${lidY - 2} L${chestLeft + chestW} ${bodyTop} Z`}
+              fill={opening ? "var(--qd-primary)" : "currentColor"}
+              fillOpacity={opening ? 0.24 : 0.09}
+            />
+            <line x1={chestLeft + 5} y1={lidY - 2.8} x2={chestLeft + 5} y2={bodyTop} opacity={0.55} />
+            <line x1={chestLeft + chestW - 5} y1={lidY - 2.8} x2={chestLeft + chestW - 5} y2={bodyTop} opacity={0.55} />
+          </>
         )}
         {tier === 3 && (
-          <path
-            d={`M${chestLeft} ${bodyTop} V${lidY - 1} C${chestLeft} ${lidY - 7}, ${chestLeft + chestW} ${lidY - 7}, ${chestLeft + chestW} ${lidY - 1} V${bodyTop} Z`}
-            fill="currentColor"
-            fillOpacity={0.14}
-          />
+          <>
+            <path
+              d={`M${chestLeft} ${bodyTop} V${lidY - 1} C${chestLeft} ${lidY - 7}, ${chestLeft + chestW} ${lidY - 7}, ${chestLeft + chestW} ${lidY - 1} V${bodyTop} Z`}
+              fill={opening ? "var(--qd-primary)" : "currentColor"}
+              fillOpacity={opening ? 0.26 : 0.1}
+            />
+            <line x1={chestLeft + 5} y1={lidY - 3.6} x2={chestLeft + 5} y2={bodyTop} opacity={0.6} />
+            <line x1={chestLeft + chestW - 5} y1={lidY - 3.6} x2={chestLeft + chestW - 5} y2={bodyTop} opacity={0.6} />
+          </>
         )}
         {tier === 4 && (
           <>
             <path
               d={`M${chestLeft} ${bodyTop} V${lidY - 1} C${chestLeft} ${lidY - 8}, ${chestLeft + chestW} ${lidY - 8}, ${chestLeft + chestW} ${lidY - 1} V${bodyTop} Z`}
-              fill="var(--qd-primary)"
-              fillOpacity={0.22}
+              fill={opening ? "var(--qd-primary)" : "currentColor"}
+              fillOpacity={opening ? 0.3 : 0.12}
             />
+            {/* Royal center arch band & brass ridge */}
+            <path d={`M18 ${lidY - 6.2} V${bodyTop}`} opacity={0.7} />
+            <line x1={chestLeft + 5} y1={lidY - 4} x2={chestLeft + 5} y2={bodyTop} opacity={0.6} />
+            <line x1={chestLeft + chestW - 5} y1={lidY - 4} x2={chestLeft + chestW - 5} y2={bodyTop} opacity={0.6} />
+            {/* Crest diamond at peak */}
             <polygon
               points={`18,${lidY - 8.6} 20.2,${lidY - 6.2} 18,${lidY - 3.8} 15.8,${lidY - 6.2}`}
-              fill="var(--qd-primary)"
+              fill={opening ? "var(--qd-primary)" : "var(--qd-card)"}
+              fillOpacity={opening ? 0.75 : 0.85}
             />
           </>
         )}
